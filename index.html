@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WoT Modern Armor Garage &amp; Build Assistant</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & RESET (Zero External Dependencies)
+           ===================================================================== */
+        :root {
+            --bg-base: #0b0d10;
+            --bg-panel: #12161d;
+            --bg-card: #181d26;
+            --bg-card-hover: #202733;
+            --bg-input: #0e1116;
+            --border: #272e3a;
+            --border-light: #364052;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --amber: #f59e0b;
+            --gold: #fbbf24;
+            --amber-dim: rgba(245, 158, 11, 0.14);
+            --keep: #10b981;
+            --keep-bg: rgba(16, 185, 129, 0.16);
+            --keep-border: rgba(16, 185, 129, 0.45);
+            --sell: #ef4444;
+            --sell-bg: rgba(239, 68, 68, 0.14);
+            --sell-border: rgba(239, 68, 68, 0.42);
+            --split: #f59e0b;
+            --split-bg: rgba(245, 158, 11, 0.15);
+            --split-border: rgba(245, 158, 11, 0.45);
+            --cw: #38bdf8;
+            --cw-bg: rgba(56, 189, 248, 0.14);
+            --cw-border: rgba(56, 189, 248, 0.42);
+            --radius-sm: 6px;
+            --radius-md: 9px;
+            --radius-lg: 12px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            line-height: 1.45;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            background-image:
+                linear-gradient(to right, rgba(39, 46, 58, 0.24) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(39, 46, 58, 0.24) 1px, transparent 1px);
+            background-size: 32px 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--amber); }
+
+        .container { max-width: 1460px; margin: 0 auto; padding: 0 14px; width: 100%; }
+        main.container { padding-top: 16px; padding-bottom: 48px; flex: 1; }
+
+        /* Sticky Header & Primary Tabs */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(18, 22, 29, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 11px; }
+        .brand-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            background: linear-gradient(135deg, #fbbf24, #b45309);
+            display: flex; align-items: center; justify-content: center;
+            color: #0b0d10; font-weight: 900; font-size: 17px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+            flex-shrink: 0;
+        }
+        .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.1; }
+        .brand h1 span { color: var(--amber); }
+        .brand p { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-top: 2px; }
+        .header-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 8px; border-radius: 999px;
+            font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+            border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .pill-keep { background: var(--keep-bg); border-color: var(--keep-border); color: #34d399; }
+        .pill-sell { background: var(--sell-bg); border-color: var(--sell-border); color: #f87171; }
+        .pill-split { background: var(--split-bg); border-color: var(--split-border); color: var(--gold); }
+        .pill-cw { background: var(--cw-bg); border-color: var(--cw-border); color: #7dd3fc; }
+
+        nav.tabs {
+            display: flex; gap: 4px; overflow-x: auto; padding-bottom: 1px; scrollbar-width: none;
+        }
+        nav.tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            background: transparent; border: none; border-bottom: 2px solid transparent;
+            color: var(--text-muted); font-size: 12.5px; font-weight: 700;
+            padding: 9px 13px; cursor: pointer; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 6px; border-radius: 6px 6px 0 0;
+            transition: all 0.15s ease;
+        }
+        .tab-btn:hover { color: var(--gold); background: rgba(255, 255, 255, 0.03); }
+        .tab-btn.active {
+            color: var(--gold); border-bottom-color: var(--amber);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.18) 0%, rgba(245, 158, 11, 0.03) 100%);
+        }
+        .tab-btn.cw-tab.active {
+            color: #7dd3fc; border-bottom-color: var(--cw);
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0.03) 100%);
+        }
+        .tab-count {
+            background: var(--amber-dim); color: var(--gold); font-size: 10.5px;
+            padding: 1px 6px; border-radius: 999px; font-weight: 700;
+        }
+
+        /* Panels, Cards & Forms */
+        .panel {
+            background: var(--bg-panel); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 14px; margin-bottom: 14px;
+        }
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-md); padding: 12px;
+        }
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .section-title { font-size: 15.5px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+        .subtab-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+        .subtab-btn {
+            background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--text-muted); padding: 6px 12px; border-radius: var(--radius-sm);
+            font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+        }
+        .subtab-btn:hover { border-color: var(--amber); color: var(--gold); }
+        .subtab-btn.active { background: var(--amber-dim); border-color: var(--amber); color: var(--gold); }
+        .subtab-btn.cw.active { background: var(--cw-bg); border-color: var(--cw); color: #7dd3fc; }
+
+        input[type="text"], input[type="search"], select, textarea {
+            background: var(--bg-input); border: 1px solid var(--border-light);
+            color: var(--text-main); border-radius: var(--radius-sm);
+            padding: 7px 10px; font-size: 12.5px; font-family: inherit; outline: none;
+            width: 100%; transition: border-color 0.15s ease;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+        label.field-label {
+            display: block; font-size: 10.5px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            color: var(--text-muted); margin-bottom: 4px;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 7px 12px; border-radius: var(--radius-sm);
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            border: 1px solid var(--border-light); background: var(--bg-card);
+            color: var(--text-main); transition: all 0.15s ease; white-space: nowrap;
+        }
+        .btn:hover { border-color: var(--amber); color: var(--gold); }
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-color: #f59e0b; color: #0b0d10;
+        }
+        .btn-primary:hover { filter: brightness(1.08); color: #0b0d10; }
+        .btn-danger { background: var(--sell-bg); border-color: var(--sell-border); color: #fca5a5; }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.28); color: #fff; }
+        .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+        /* Responsive Grids */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        @media (max-width: 1024px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        /* Top 3 Rank Badges */
+        .rank-pill {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; border-radius: 7px;
+            font-weight: 900; font-size: 13px; flex-shrink: 0;
+        }
+        .rank-1 { background: linear-gradient(135deg, #fbbf24, #d97706); color: #0b0d10; }
+        .rank-2 { background: linear-gradient(135deg, #cbd5e1, #64748b); color: #0b0d10; }
+        .rank-3 { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; }
+
+        .mini-chip {
+            display: inline-block; padding: 2px 6px; border-radius: 4px;
+            font-size: 10.5px; font-weight: 600; background: var(--bg-input);
+            border: 1px solid var(--border); color: var(--text-muted);
+        }
+
+        /* Clean CSS Horizontal Tech Tree Rows (Zero Fragile SVG Coords) */
+        .branch-wrap {
+            background: #0e1116;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+        }
+        .branch-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+        }
+        .branch-title { font-size: 13px; font-weight: 800; color: var(--gold); letter-spacing: 0.02em; }
+        .branch-title.cw { color: #7dd3fc; }
+        .branch-row {
+            display: flex; align-items: stretch; gap: 8px;
+            padding-bottom: 4px; min-width: max-content;
+        }
+        .tree-arrow {
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-dim); font-size: 16px; font-weight: 700; user-select: none;
+        }
+        .tree-node {
+            width: 158px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-left: 3px solid var(--border-light);
+            border-radius: 7px;
+            padding: 8px 9px;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+        }
+        .tree-node:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--amber);
+            transform: translateY(-2px);
+        }
+        .tree-node.v-keep { border-left-color: var(--keep); }
+        .tree-node.v-sell { border-left-color: var(--sell); opacity: 0.88; }
+        .tree-node.v-split { border-left-color: var(--split); }
+        .node-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+        .node-tier { font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: var(--gold); }
+        .node-tier.cw { color: #7dd3fc; }
+        .node-cls { font-size: 9.5px; font-weight: 800; text-transform: uppercase; color: var(--text-dim); background: var(--bg-input); padding: 1px 5px; border-radius: 3px; }
+        .node-name { font-size: 12px; font-weight: 800; color: var(--text-main); line-height: 1.25; }
+        .node-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+        .node-badge { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; text-transform: uppercase; }
+        .nb-keep { background: var(--keep-bg); color: #34d399; border: 1px solid var(--keep-border); }
+        .nb-sell { background: var(--sell-bg); color: #f87171; border: 1px solid var(--sell-border); }
+        .nb-split { background: var(--split-bg); color: var(--gold); border: 1px solid var(--split-border); }
+
+        /* Side Inspector Drawer & Backdrop */
+        .drawer-backdrop {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6);
+            z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+        }
+        .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+        .inspector-drawer {
+            position: fixed; top: 0; right: -450px;
+            width: 430px; max-width: 96vw; height: 100vh;
+            background: #101319; border-left: 1px solid var(--border-light);
+            box-shadow: -12px 0 36px rgba(0, 0, 0, 0.72);
+            z-index: 100; display: flex; flex-direction: column;
+            transition: right 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .inspector-drawer.open { right: 0; }
+        .drawer-head {
+            padding: 14px 16px; border-bottom: 1px solid var(--border);
+            background: var(--bg-panel); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+        }
+        .drawer-body { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+        .drawer-foot { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-panel); display: flex; gap: 8px; }
+
+        .verdict-banner {
+            border-radius: var(--radius-md); padding: 11px 13px; border: 1px solid var(--border-light);
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        .vb-keep { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05)); border-color: var(--keep-border); }
+        .vb-sell { background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.05)); border-color: var(--sell-border); }
+        .vb-split { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.05)); border-color: var(--split-border); }
+
+        .slot-item {
+            display: flex; align-items: flex-start; gap: 8px;
+            padding: 7px 9px; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+        }
+        .slot-idx { font-family: var(--font-mono); font-size: 10.5px; color: var(--gold); font-weight: 800; min-width: 24px; }
+        .slot-name { font-size: 12px; font-weight: 700; color: var(--text-main); }
+        .slot-desc { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+        .tab-view { display: none; }
+        .tab-view.active { display: block; animation: fadeIn 0.16s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+        .empty-state {
+            text-align: center; padding: 28px 16px; color: var(--text-muted);
+            border: 1px dashed var(--border-light); border-radius: var(--radius-md);
+        }
+
+        #toast {
+            position: fixed; bottom: 18px; right: 18px;
+            background: var(--bg-card); border: 1px solid var(--amber);
+            color: var(--text-main); padding: 9px 14px; border-radius: var(--radius-sm);
+            font-size: 12px; font-weight: 700; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+            z-index: 200; opacity: 0; transform: translateY(8px); pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+
+        footer {
+            border-top: 1px solid var(--border); background: var(--bg-panel);
+            padding: 12px 0; font-size: 11px; color: var(--text-dim); text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         STICKY HEADER & PRIMARY NAVIGATION
+         ===================================================================== -->
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-icon">W</div>
+                    <div>
+                        <h1>WoT <span>Modern Armor</span></h1>
+                        <p>Garage &amp; Build Assistant &bull; Xbox / Console (Post-Aug 2025 Rework)</p>
+                    </div>
+                </div>
+                <div class="header-badges">
+                    <span class="pill pill-keep">4 Equipment Slots (ETI Built-In)</span>
+                    <span class="pill pill-cw">9 Commander Skills (Sixth Sense Built-In)</span>
+                </div>
+            </div>
+            <nav class="tabs" id="mainTabs" role="tablist">
+                <button class="tab-btn active" data-tab="top3">Top 3 Best &amp; Fun in Class</button>
+                <button class="tab-btn" data-tab="ww2">WWII Tech Tree</button>
+                <button class="tab-btn cw-tab" data-tab="cw">Cold War Tech Tree</button>
+                <button class="tab-btn" data-tab="grinds">My Active Grinds <span class="tab-count" id="grindBadgeCount">0</span></button>
+                <button class="tab-btn" data-tab="ref">Equipment &amp; Skills Ref</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- =================================================================
+             TAB 1: TOP 3 BEST & MOST FUN IN CLASS (DEFAULT LANDING)
+             ================================================================= -->
+        <section id="tab-top3" class="tab-view active">
+            <div class="panel">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Top 3 Best &amp; Most Fun Tanks in Class</div>
+                        <div class="section-sub">Tech-tree keepers ranked #1, #2, and #3 with Keep/Sell summaries for every line. Click <strong>View in Tech Tree &amp; Loadout</strong> to inspect any tank.</div>
+                    </div>
+                    <div class="subtab-bar" id="top3ModeBar">
+                        <button class="subtab-btn active" data-mode="WWII">WWII Mode</button>
+                        <button class="subtab-btn cw" data-mode="CW">Cold War Mode</button>
+                    </div>
+                </div>
+            </div>
+            <div id="top3Content"></div>
+        </section>
+
+        <!-- =================================================================
+             TAB 2: WWII TECH TREE (SEPARATE HORIZONTAL ROWS BY NATION)
+             ================================================================= -->
+        <section id="tab-ww2" class="tab-view">
+            <div class="panel">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">WWII Tech Tree (Tiers I–X)</div>
+                        <div class="section-sub">Filter by nation to view each branch with <strong style="color:#34d399;">KEEP</strong>, <strong style="color:#f87171;">SELL</strong>, and <strong style="color:var(--gold);">SPLIT</strong> badges. Click any tank to open its full 4E / 9S loadout.</div>
+                    </div>
+                    <div id="ww2SummaryPills" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                </div>
+                <div class="subtab-bar" id="ww2NationBar"></div>
+            </div>
+            <div id="ww2TreeContent"></div>
+        </section>
+
+        <!-- =================================================================
+             TAB 3: COLD WAR TECH TREE (ERA 1 -> ERA 2 -> ERA 3)
+             ================================================================= -->
+        <section id="tab-cw" class="tab-view">
+            <div class="panel">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title" style="color:#7dd3fc;">Cold War Tech Tree (Era 1 &rarr; Era 2 &rarr; Era 3)</div>
+                        <div class="section-sub">Cold War tanks cost millions of silver—keep true Era dominators and sell stepping-stone vehicles once elited.</div>
+                    </div>
+                    <div id="cwSummaryPills" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                </div>
+                <div class="subtab-bar" id="cwFactionBar"></div>
+            </div>
+            <div id="cwTreeContent"></div>
+        </section>
+
+        <!-- =================================================================
+             TAB 4: MY ACTIVE GRINDS (LOCALSTORAGE + JSON BACKUP)
+             ================================================================= -->
+        <section id="tab-grinds" class="tab-view">
+            <div class="panel">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">My Active Grinds &amp; Garage Tracker</div>
+                        <div class="section-sub">All saved tanks persist automatically in your browser's <code>localStorage</code>.</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn" id="btnExportJson">Export JSON</button>
+                        <button class="btn" id="btnImportTrigger">Import JSON</button>
+                        <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+                    </div>
+                </div>
+
+                <!-- Add Custom Tank Form -->
+                <form id="addCustomForm" class="card" style="margin-top:8px;">
+                    <div class="field-label" style="color:var(--gold); margin-bottom:8px;">+ Add a Custom Tank / Grind</div>
+                    <div class="grid-3" style="margin-bottom:8px;">
+                        <div>
+                            <label class="field-label" for="cgName">Tank Name</label>
+                            <input type="text" id="cgName" placeholder="e.g., E 75" required>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cgMode">Mode</label>
+                            <select id="cgMode">
+                                <option value="WWII">WWII</option>
+                                <option value="Cold War">Cold War</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cgTier">Tier / Era</label>
+                            <input type="text" id="cgTier" placeholder="e.g., Tier IX or Era 2">
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-bottom:8px;">
+                        <div>
+                            <label class="field-label" for="cgStatus">Status</label>
+                            <select id="cgStatus">
+                                <option value="Grinding">Grinding</option>
+                                <option value="Keep">Keep</option>
+                                <option value="Sold">Sold</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cgNotes">Target / XP Notes</label>
+                            <input type="text" id="cgNotes" placeholder="e.g., Unlocking top 128mm gun">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">+ Save Custom Tank</button>
+                </form>
+            </div>
+            <div id="grindsList" class="grid-2"></div>
+        </section>
+
+        <!-- =================================================================
+             TAB 5: EQUIPMENT & SKILLS REFERENCE (EXACT 21 / 28 LISTS)
+             ================================================================= -->
+        <section id="tab-ref" class="tab-view">
+            <div class="panel">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Post-August 2025 Equipment &amp; Skills Reference</div>
+                        <div class="section-sub">Exact list of all <strong>21 Equipment options</strong> (4 slots per tank) and <strong>28 assignable Commander Skills</strong> (9 slots per commander).</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <span class="pill pill-keep">Built-In: Enhanced Target Info</span>
+                        <span class="pill pill-cw">Built-In: Sixth Sense</span>
+                    </div>
+                </div>
+                <input type="search" id="refSearchInput" placeholder="Live filter equipment or commander skills by name, category, or effect...">
+            </div>
+            <div class="panel">
+                <div class="section-header">
+                    <div class="section-title">21 Equipment Options <span class="pill pill-keep">4 Slots per Tank</span></div>
+                </div>
+                <div id="refEquipGrid" class="grid-3"></div>
+            </div>
+            <div class="panel">
+                <div class="section-header">
+                    <div class="section-title">28 Assignable Commander Skills <span class="pill pill-cw">9 Slots per Commander</span></div>
+                </div>
+                <div id="refSkillsContainer"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         SIDE INSPECTOR DRAWER & BACKDROP
+         ===================================================================== -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="inspector-drawer" id="inspectorDrawer" aria-label="Tank Build Inspector">
+        <div class="drawer-head">
+            <div>
+                <div id="drwMeta" style="font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--amber); font-weight:800; margin-bottom:2px;"></div>
+                <h2 id="drwTitle" style="font-size:18px; font-weight:800; line-height:1.15;">Select a Tank</h2>
+                <div id="drwBadges" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
+            </div>
+            <button class="btn btn-sm" id="btnCloseDrawer">&times; Close</button>
+        </div>
+        <div class="drawer-body" id="drwBody"></div>
+        <div class="drawer-foot">
+            <button class="btn btn-primary" style="flex:1;" id="btnSaveToGrinds">+ Save to My Active Grinds</button>
+            <button class="btn" id="btnDoneDrawer">Done</button>
+        </div>
+    </aside>
+
+    <footer>
+        <div class="container">
+            WoT Modern Armor Garage &amp; Build Assistant (Xbox/Console) &bull; Single-File Offline Web App &bull; Saved via <code>localStorage</code>
+        </div>
+    </footer>
+
+    <div id="toast"></div>
+
+    <!-- =====================================================================
+         SINGLE CLEAN JAVASCRIPT BLOCK (NO DUPLICATES, NO EXTERNAL DEPS)
+         ===================================================================== -->
+    <script>
+        (function () {
+            "use strict";
+
+            /* -----------------------------------------------------------------
+               1. EXACT POST-AUGUST 2025 REWORK: 21 EQUIPMENT & 28 SKILLS
+               ----------------------------------------------------------------- */
+            const EQUIPMENT = [
+                { name: "Gun Rammer", desc: "-5% to -7.5% loading time (not available on autoloaders)." },
+                { name: "Gun Stabilizer", desc: "+20% accuracy during vehicle movement and turret rotation." },
+                { name: "Gun Laying Drive", desc: "+10% shell aiming speed." },
+                { name: "Improved Ventilation", desc: "+5% to all crew skills and vehicle performance." },
+                { name: "Coated Optics", desc: "+10% view range (does not stack with Binoculars)." },
+                { name: "Binoculars", desc: "+15% to +20% view range after staying stationary for 3s (does not stack with Optics)." },
+                { name: "Improved Concealment", desc: "Passive camo bonus active at all times (up to +7.5%; no stack with Camo Net)." },
+                { name: "Camouflage Net", desc: "Stronger camo bonus (up to +15%) after stationary for 3s (no stack with Improved Concealment)." },
+                { name: "Low-Noise Exhaust", desc: "-55% to the camouflage penalty while moving." },
+                { name: "Flash Hider", desc: "-35% to the camouflage penalty when firing." },
+                { name: "Turbocharger", desc: "+5% max speed and +5% engine horsepower." },
+                { name: "Additional Grousers", desc: "+7.5% hull rotation speed and +7.5% terrain handling on all terrain types." },
+                { name: "Armor Hardening", desc: "+5% vehicle Hit Points." },
+                { name: "Spall Liner", desc: "-50% ram/HE damage, +50% crew survival, -100% non-pen autocannon, -25% ATGM module dmg." },
+                { name: "Toolbox", desc: "-25% to -30% module repair time." },
+                { name: "Reinforced Internals", desc: "+50% durability to ammo rack, engine, and fuel tank." },
+                { name: "Reinforced Suspension", desc: "+50% track durability and -50% environmental collision damage." },
+                { name: "Loaded Shell Exchanger", desc: "Swap between loaded non-ATGM shell types without reloading." },
+                { name: "High-Power Zoom", desc: "Adds a 3rd zoom level to Sniper Cam (Lights & TDs)." },
+                { name: "Cooling Jacket", desc: "Decreases overheat penalty by 25% (autocannons/rotary guns)." },
+                { name: "Missile Warning System", desc: "Alerts to incoming ATGMs, +5% view range, +2s detection (Cold War Era 2 & 3 only)." }
+            ];
+
+            const SKILLS = [
+                { name: "Born Leader", group: "Universal", desc: "+5% to skill effectiveness and overall crew performance." },
+                { name: "Camouflage Expertise", group: "Universal", desc: "+7.5% to vehicle camouflage factor." },
+                { name: "General Mechanic", group: "Universal", desc: "+10% repair speed for all damaged modules." },
+                { name: "Armor Angling", group: "Commander", desc: "-5% damage received." },
+                { name: "Clutch Braking", group: "Commander", desc: "+7.5% hull rotation speed." },
+                { name: "Final Stand", group: "Commander", desc: "+25% crew performance and +15% reload speed when under 10% HP." },
+                { name: "Green Thumb", group: "Commander", desc: "+10% camouflage factor when inside foliage/bushes." },
+                { name: "Jack of All Trades", group: "Commander", desc: "Commander fills in for knocked-out crew, cutting performance penalty by 50%." },
+                { name: "Pain Tolerance", group: "Commander", desc: "-20% chance of crew injury." },
+                { name: "Quick Learner", group: "Commander", desc: "+10% Commander XP earned per battle." },
+                { name: "Rapid Aim", group: "Commander", desc: "+10% turret and gun rotation speed." },
+                { name: "Supply Conservation", group: "Commander", desc: "+15% consumable recharge speed." },
+                { name: "Rocketeer", group: "Commander", desc: "+2 rocket boosts and +15% rocket boost thrust (rocket-equipped tanks)." },
+                { name: "Pyromaniac", group: "Commander", desc: "+20% fire damage per tick (flamethrower tanks)." },
+                { name: "Snap Shot", group: "Gunner", desc: "+10% accuracy during turret rotation." },
+                { name: "Expert Gunner", group: "Gunner", desc: "+6% chance to damage modules/crew (non-HE) and -25% pen loss over distance." },
+                { name: "Comms Expert", group: "Gunner", desc: "+3s targeted enemy detection duration, +30% radio range." },
+                { name: "Gunsmith", group: "Gunner", desc: "+30% accuracy when your gun is damaged." },
+                { name: "Run-n-Gun", group: "Driver", desc: "+10% accuracy while moving." },
+                { name: "Off-Road Driving", group: "Driver", desc: "+7.5% handling on medium and soft terrain." },
+                { name: "Track Mechanic", group: "Driver", desc: "+25% track repair speed." },
+                { name: "Wheel Mechanic", group: "Driver", desc: "+15% wheel repair speed (wheeled tanks)." },
+                { name: "Fire Safety Training", group: "Driver", desc: "-33% chance of internal fire and -10% fire duration." },
+                { name: "Dynamic Driving", group: "Driver", desc: "-30% fall damage, -20% ram damage taken, +20% ram damage dealt." },
+                { name: "Rollover Recovery", group: "Driver", desc: "+50% faster recovery when overturned." },
+                { name: "Situational Awareness", group: "Radioman & Loader", desc: "+6% max view range." },
+                { name: "Radio Jamming", group: "Radioman & Loader", desc: "-3 seconds to how long you remain spotted by enemies." },
+                { name: "Safe Stowage", group: "Radioman & Loader", desc: "+25% ammo rack durability and -50% reload penalty when damaged." }
+            ];
+
+            const EQUIP_MAP = {};
+            EQUIPMENT.forEach(function (e) { EQUIP_MAP[e.name] = e.desc; });
+            const SKILL_MAP = {};
+            SKILLS.forEach(function (s) { SKILL_MAP[s.name] = s; });
+
+            const ROLE_BUILDS = {
+                heavy: {
+                    equip: ["Gun Rammer", "Gun Stabilizer", "Improved Ventilation", "Armor Hardening"],
+                    skills: ["Born Leader", "General Mechanic", "Track Mechanic", "Armor Angling", "Snap Shot", "Run-n-Gun", "Safe Stowage", "Rapid Aim", "Off-Road Driving"]
+                },
+                medium: {
+                    equip: ["Gun Rammer", "Gun Stabilizer", "Improved Ventilation", "Coated Optics"],
+                    skills: ["Born Leader", "Situational Awareness", "Snap Shot", "Run-n-Gun", "General Mechanic", "Camouflage Expertise", "Off-Road Driving", "Rapid Aim", "Expert Gunner"]
+                },
+                light: {
+                    equip: ["Coated Optics", "Improved Concealment", "Low-Noise Exhaust", "Gun Stabilizer"],
+                    skills: ["Born Leader", "Camouflage Expertise", "Green Thumb", "Situational Awareness", "Radio Jamming", "Comms Expert", "Off-Road Driving", "Run-n-Gun", "Snap Shot"]
+                },
+                sniperTd: {
+                    equip: ["Gun Rammer", "Camouflage Net", "Flash Hider", "Binoculars"],
+                    skills: ["Born Leader", "Camouflage Expertise", "Green Thumb", "Situational Awareness", "Expert Gunner", "Rapid Aim", "Radio Jamming", "Clutch Braking", "Supply Conservation"]
+                },
+                assaultTd: {
+                    equip: ["Gun Rammer", "Armor Hardening", "Improved Ventilation", "Turbocharger"],
+                    skills: ["Born Leader", "General Mechanic", "Track Mechanic", "Armor Angling", "Clutch Braking", "Off-Road Driving", "Safe Stowage", "Rapid Aim", "Snap Shot"]
+                },
+                autoloader: {
+                    equip: ["Gun Stabilizer", "Gun Laying Drive", "Improved Ventilation", "Coated Optics"],
+                    skills: ["Born Leader", "Snap Shot", "Run-n-Gun", "General Mechanic", "Camouflage Expertise", "Situational Awareness", "Safe Stowage", "Supply Conservation", "Off-Road Driving"]
+                },
+                cwMbt: {
+                    equip: ["Gun Rammer", "Gun Stabilizer", "Improved Ventilation", "Missile Warning System"],
+                    skills: ["Born Leader", "Situational Awareness", "Snap Shot", "Run-n-Gun", "General Mechanic", "Track Mechanic", "Off-Road Driving", "Armor Angling", "Safe Stowage"]
+                },
+                cwAtgm: {
+                    equip: ["Improved Concealment", "Coated Optics", "Cooling Jacket", "Missile Warning System"],
+                    skills: ["Born Leader", "Camouflage Expertise", "Situational Awareness", "Off-Road Driving", "Run-n-Gun", "Snap Shot", "Radio Jamming", "General Mechanic", "Comms Expert"]
+                }
+            };
+
+            /* -----------------------------------------------------------------
+               2. WWII TECH TREES (9 NATIONS, CLEAN HORIZONTAL BRANCHES)
+               ----------------------------------------------------------------- */
+            const WW2_TREES = {
+                USA: [
+                    {
+                        title: "Medium Line (M48A5 Patton)",
+                        tanks: [
+                            { id: "us-m4", tier: "V", name: "M4 Sherman", cls: "MT", v: "Keep", role: "medium", r: "Iconic Tier V with fun 105mm derp or 76mm gun." },
+                            { id: "us-e8", tier: "VI", name: "M4A3E8 Easy 8", cls: "MT", v: "Keep", role: "medium", r: "Nimble flanker with great gun depression." },
+                            { id: "us-t20", tier: "VII", name: "T20", cls: "MT", v: "Keep", role: "medium", r: "Sneaky ridgeline 90mm medium." },
+                            { id: "us-m26", tier: "VIII", name: "M26 Pershing", cls: "MT", v: "Sell", role: "medium", r: "Powercrept at Tier VIII; sell after eliting." },
+                            { id: "us-m46", tier: "IX", name: "M46 Patton", cls: "MT", v: "Keep", role: "medium", r: "Outstanding snap-shotter at Tier IX." },
+                            { id: "us-m48", tier: "X", name: "M48A5 Patton", cls: "MT", v: "Keep", role: "medium", r: "Best-in-class comfort & view range medium." }
+                        ]
+                    },
+                    {
+                        title: "Heavy Line (T110E5 & Yoh Split)",
+                        tanks: [
+                            { id: "us-t1h", tier: "V", name: "T1 Heavy", cls: "HT", v: "Keep", role: "heavy", r: "Strong frontal armor for Tier V." },
+                            { id: "us-m6", tier: "VI", name: "M6", cls: "HT", v: "Split", role: "heavy", r: "Branch hub: leads to T29 (E5) and M-II-Y (Yoh)." },
+                            { id: "us-t29", tier: "VII", name: "T29", cls: "HT", v: "Keep", role: "heavy", r: "Undisputed king of Tier VII hull-down heavies." },
+                            { id: "us-t32", tier: "VIII", name: "T32", cls: "HT", v: "Keep", role: "heavy", r: "Rock-solid turret armor." },
+                            { id: "us-m103", tier: "IX", name: "M103", cls: "HT", v: "Sell", role: "heavy", r: "Soft turret roof; upgrade straight to E5." },
+                            { id: "us-e5", tier: "X", name: "T110E5", cls: "HT", v: "Keep", role: "heavy", r: "Flexible DPM heavy tank." }
+                        ]
+                    },
+                    {
+                        title: "Turreted TD Line (T110E4)",
+                        tanks: [
+                            { id: "us-t67", tier: "V", name: "T67", cls: "TD", v: "Keep", role: "sniperTd", r: "Ultra-fast stealth sniper." },
+                            { id: "us-hell", tier: "VI", name: "M18 Hellcat", cls: "TD", v: "Keep", role: "sniperTd", r: "Legendary fast turreted TD." },
+                            { id: "us-t252", tier: "VII", name: "T25/2", cls: "TD", v: "Sell", role: "sniperTd", r: "Mediocre stepping stone; sell for silver." },
+                            { id: "us-t28p", tier: "VIII", name: "T28 Prototype", cls: "TD", v: "Sell", role: "assaultTd", r: "Too slow for modern rotation." },
+                            { id: "us-t30", tier: "IX", name: "T30", cls: "TD", v: "Keep", role: "heavy", r: "Hull-down monster with 750 alpha." },
+                            { id: "us-e4", tier: "X", name: "T110E4", cls: "TD", v: "Keep", role: "assaultTd", r: "Top-tier armored turreted TD." }
+                        ]
+                    },
+                    {
+                        title: "Artillery Line (M53/M55)",
+                        tanks: [
+                            { id: "us-m44", tier: "VI", name: "M44", cls: "SPG", v: "Keep", role: "sniperTd", r: "Fast reload & solid traverse arc." },
+                            { id: "us-m12", tier: "VII", name: "M12", cls: "SPG", v: "Sell", role: "sniperTd", r: "Sell once M40/M43 is unlocked." },
+                            { id: "us-m40", tier: "VIII", name: "M40/M43", cls: "SPG", v: "Sell", role: "sniperTd", r: "Good punch, outclassed by Tier IX." },
+                            { id: "us-m53", tier: "IX", name: "M53/M55", cls: "SPG", v: "Keep", role: "sniperTd", r: "Best all-round tech-tree SPG in WWII." }
+                        ]
+                    }
+                ],
+                Germany: [
+                    {
+                        title: "Leopard 1 Medium Line",
+                        tanks: [
+                            { id: "ge-3001d", tier: "VI", name: "VK 30.01 (D)", cls: "MT", v: "Sell", role: "medium", r: "Stepping stone; sell after grinding." },
+                            { id: "ge-3002d", tier: "VII", name: "VK 30.02 (D)", cls: "MT", v: "Sell", role: "medium", r: "Weak penetration against Tier IX." },
+                            { id: "ge-ind", tier: "VIII", name: "Indien-Panzer", cls: "MT", v: "Sell", role: "medium", r: "Sluggish aim time; sell for silver." },
+                            { id: "ge-pta", tier: "IX", name: "Leopard PT A", cls: "MT", v: "Keep", role: "medium", r: "Blazing fast laser sniper." },
+                            { id: "ge-leo1", tier: "X", name: "Leopard 1", cls: "MT", v: "Keep", role: "medium", r: "Peak precision & speed at Tier X." }
+                        ]
+                    },
+                    {
+                        title: "E 100 Heavy Line (Tiger Split)",
+                        tanks: [
+                            { id: "ge-3601h", tier: "VI", name: "VK 36.01 (H)", cls: "HT", v: "Split", role: "heavy", r: "Splits to Tiger I (E 100) and Tiger P (Maus)." },
+                            { id: "ge-tig1", tier: "VII", name: "Tiger I", cls: "HT", v: "Keep", role: "heavy", r: "Insane DPM and HP pool at Tier VII." },
+                            { id: "ge-tig2", tier: "VIII", name: "Tiger II", cls: "HT", v: "Keep", role: "heavy", r: "Accurate 105mm heavy." },
+                            { id: "ge-e75", tier: "IX", name: "E 75", cls: "HT", v: "Keep", role: "heavy", r: "Best classic Tier IX brawler." },
+                            { id: "ge-e100", tier: "X", name: "E 100", cls: "HT", v: "Keep", role: "heavy", r: "Iconic 15cm city brawler." }
+                        ]
+                    }
+                ],
+                USSR: [
+                    {
+                        title: "IS-7 & Obj. 277 Heavy Split",
+                        tanks: [
+                            { id: "ru-kv1", tier: "V", name: "KV-1", cls: "HT", v: "Keep", role: "heavy", r: "Classic sidescraping trainer." },
+                            { id: "ru-kv1s", tier: "VI", name: "KV-1S", cls: "HT", v: "Sell", role: "heavy", r: "Move past when elited." },
+                            { id: "ru-is", tier: "VII", name: "IS", cls: "HT", v: "Sell", role: "heavy", r: "Replaceable stepping stone." },
+                            { id: "ru-is3", tier: "VIII", name: "IS-3", cls: "HT", v: "Split", role: "heavy", r: "Branch hub for Obj. 257 (IS-7) and T-10 (Obj. 277)." },
+                            { id: "ru-t10", tier: "IX", name: "T-10", cls: "HT", v: "Keep", role: "heavy", r: "Best Tier IX heavium." },
+                            { id: "ru-is7", tier: "X", name: "IS-7", cls: "HT", v: "Keep", role: "heavy", r: "Forgiving fast spearhead heavy." },
+                            { id: "ru-277", tier: "X", name: "Obj. 277", cls: "HT", v: "Keep", role: "heavy", r: "Competitive fast heavy." }
+                        ]
+                    },
+                    {
+                        title: "Object 140 Medium Line",
+                        tanks: [
+                            { id: "ru-t34", tier: "V", name: "T-34", cls: "MT", v: "Keep", role: "medium", r: "57mm DPM legend." },
+                            { id: "ru-t3485", tier: "VI", name: "T-34-85", cls: "MT", v: "Keep", role: "medium", r: "Balanced Tier VI classic." },
+                            { id: "ru-t43", tier: "VII", name: "T-43", cls: "MT", v: "Sell", role: "medium", r: "Low pen; sell after eliting." },
+                            { id: "ru-t44", tier: "VIII", name: "T-44", cls: "MT", v: "Keep", role: "medium", r: "Agile Tier VIII all-rounder." },
+                            { id: "ru-t54", tier: "IX", name: "T-54", cls: "MT", v: "Keep", role: "medium", r: "Iconic Tier IX brawler medium." },
+                            { id: "ru-140", tier: "X", name: "Obj. 140", cls: "MT", v: "Keep", role: "medium", r: "Top hover-medium performer." }
+                        ]
+                    }
+                ],
+                UK: [
+                    {
+                        title: "Super Conqueror Heavy Line",
+                        tanks: [
+                            { id: "uk-ch1", tier: "V", name: "Churchill I", cls: "HT", v: "Sell", role: "heavy", r: "Slow flat armor; sell immediately." },
+                            { id: "uk-ch7", tier: "VI", name: "Churchill VII", cls: "HT", v: "Split", role: "heavy", r: "Branch hub: S. Conq line & Dual-Barrel Canopener line." },
+                            { id: "uk-bp", tier: "VII", name: "Black Prince", cls: "HT", v: "Sell", role: "heavy", r: "Painfully slow; sell once past." },
+                            { id: "uk-caern", tier: "VIII", name: "Caernarvon", cls: "HT", v: "Keep", role: "heavy", r: "DPM monster at Tier VIII." },
+                            { id: "uk-conq", tier: "IX", name: "Conqueror", cls: "HT", v: "Keep", role: "heavy", r: "Elite gun handling & turret." },
+                            { id: "uk-sconq", tier: "X", name: "Super Conqueror", cls: "HT", v: "Keep", role: "heavy", r: "#1 meta Tier X ridgeline heavy." }
+                        ]
+                    },
+                    {
+                        title: "Dual-Barrel Heavy Line (FV230 Canopener)",
+                        tanks: [
+                            { id: "uk-chop", tier: "VII", name: "FV224 Chopper", cls: "HT", v: "Sell", role: "heavy", r: "Dual-barrel intro; upgrade to Tier VIII+." },
+                            { id: "uk-conc", tier: "VIII", name: "FV227 Conceiver", cls: "HT", v: "Keep", role: "heavy", r: "Strong turret & crisp salvo punch." },
+                            { id: "uk-cont", tier: "IX", name: "FV229 Contender", cls: "HT", v: "Keep", role: "heavy", r: "Dangerous dual-barrel Tier IX." },
+                            { id: "uk-cano", tier: "X", name: "FV230 Canopener", cls: "HT", v: "Keep", role: "heavy", r: "Devastating double-salvo Tier X heavy." }
+                        ]
+                    },
+                    {
+                        title: "British Artillery Line (ConquerorGC)",
+                        tanks: [
+                            { id: "uk-fv304", tier: "VI", name: "FV304", cls: "SPG", v: "Keep", role: "sniperTd", r: "Hilarious fast high-arc micro-SPG." },
+                            { id: "uk-fv3805", tier: "IX", name: "FV3805", cls: "SPG", v: "Keep", role: "sniperTd", r: "Strong rapid-firing Tier IX artillery." },
+                            { id: "uk-cgc", tier: "X", name: "ConquerorGC", cls: "SPG", v: "Keep", role: "sniperTd", r: "Steepest arc drops shells behind cover." }
+                        ]
+                    }
+                ],
+                France: [
+                    {
+                        title: "AMX 13 105 Light & B-C 25 t Medium Split",
+                        tanks: [
+                            { id: "fr-elc", tier: "V", name: "AMX ELC bis", cls: "LT", v: "Keep", role: "light", r: "Legendary low-tier stealth go-kart." },
+                            { id: "fr-12t", tier: "VI", name: "AMX 12 t", cls: "LT", v: "Keep", role: "autoloader", r: "Teaches autoloader scouting." },
+                            { id: "fr-1375", tier: "VII", name: "AMX 13 75", cls: "LT", v: "Sell", role: "autoloader", r: "Outclassed by Tier IX 13 90." },
+                            { id: "fr-bc12", tier: "VIII", name: "B-C 12 t", cls: "LT", v: "Split", role: "autoloader", r: "Key hub leading to AMX 13 90 & B-C 25 t AP." },
+                            { id: "fr-1390", tier: "IX", name: "AMX 13 90", cls: "LT", v: "Keep", role: "autoloader", r: "Tier-for-tier best light tank in WWII." },
+                            { id: "fr-13105", tier: "X", name: "AMX 13 105", cls: "LT", v: "Keep", role: "autoloader", r: "Deadly 1,170-dmg 3-shot clip assassin." },
+                            { id: "fr-bc25", tier: "X", name: "B-C 25 t", cls: "MT", v: "Keep", role: "autoloader", r: "Classic 5-shot assassin medium." }
+                        ]
+                    },
+                    {
+                        title: "Autoloading Artillery (B-C 155 58)",
+                        tanks: [
+                            { id: "fr-bc155", tier: "X", name: "B-C 155 58", cls: "SPG", v: "Keep", role: "autoloader", r: "Unique turreted 3-shot autoloading SPG." }
+                        ]
+                    }
+                ],
+                Sweden: [
+                    {
+                        title: "Siege-Mode TD Line (Strv 103B)",
+                        tanks: [
+                            { id: "se-u03", tier: "VIII", name: "Udes 03", cls: "TD", v: "Keep", role: "sniperTd", r: "Invisible Siege-mode sniper." },
+                            { id: "se-1030", tier: "IX", name: "Strv 103-0", cls: "TD", v: "Sell", role: "sniperTd", r: "Sell once Strv 103B is unlocked." },
+                            { id: "se-103b", tier: "X", name: "Strv 103B", cls: "TD", v: "Keep", role: "sniperTd", r: "Peak stealth & razor-sharp DPM." }
+                        ]
+                    },
+                    {
+                        title: "Autoloading Heavy Line (Kranvagn)",
+                        tanks: [
+                            { id: "se-em1", tier: "VIII", name: "Emil I", cls: "HT", v: "Keep", role: "autoloader", r: "Ridgeline autoloader menace." },
+                            { id: "se-em2", tier: "IX", name: "Emil II", cls: "HT", v: "Keep", role: "autoloader", r: "Strong turret & 120mm clip." },
+                            { id: "se-kran", tier: "X", name: "Kranvagn", cls: "HT", v: "Keep", role: "autoloader", r: "Impenetrable turret on ridgelines." }
+                        ]
+                    }
+                ],
+                Poland: [
+                    {
+                        title: "Deep-Rifling TD Line (Błyskawica)",
+                        tanks: [
+                            { id: "pl-td8", tier: "VIII", name: "Kilana", cls: "TD", v: "Sell", role: "assaultTd", r: "Intro to deep-rifling; sell when elited." },
+                            { id: "pl-td9", tier: "IX", name: "Gonczewski", cls: "TD", v: "Keep", role: "assaultTd", r: "Crushing close-range DPM." },
+                            { id: "pl-td10", tier: "X", name: "Błyskawica", cls: "TD", v: "Keep", role: "assaultTd", r: "Fearsome deep-rifling brawler TD." }
+                        ]
+                    },
+                    {
+                        title: "High-Alpha Heavy Line (60TP)",
+                        tanks: [
+                            { id: "pl-53", tier: "VIII", name: "53TP", cls: "HT", v: "Keep", role: "heavy", r: "Strong Tier VIII brawler." },
+                            { id: "pl-50", tier: "IX", name: "50TP", cls: "HT", v: "Keep", role: "heavy", r: "560 alpha with solid depression." },
+                            { id: "pl-60", tier: "X", name: "60TP", cls: "HT", v: "Keep", role: "heavy", r: "750-alpha trading king." }
+                        ]
+                    }
+                ],
+                Italy: [
+                    {
+                        title: "Autoreloader Medium Line (Progetto 65)",
+                        tanks: [
+                            { id: "it-pan", tier: "VIII", name: "P.44 Pantera", cls: "MT", v: "Keep", role: "autoloader", r: "Nimble, super-fun autoreloader." },
+                            { id: "it-stdb", tier: "IX", name: "Standard B", cls: "MT", v: "Keep", role: "autoloader", r: "Flexible assassin medium." },
+                            { id: "it-prog", tier: "X", name: "Progetto 65", cls: "MT", v: "Keep", role: "autoloader", r: "Sleek 4-shot autoreloader." }
+                        ]
+                    }
+                ],
+                Japan: [
+                    {
+                        title: "Super-Heavy Line (Type 5 Heavy)",
+                        tanks: [
+                            { id: "jp-oiexp", tier: "V", name: "O-I Exp.", cls: "HT", v: "Sell", role: "heavy", r: "Huge soft target; sell for silver." },
+                            { id: "jp-oi", tier: "VI", name: "O-I", cls: "HT", v: "Keep", role: "heavy", r: "Hilarious 15cm derp gun." },
+                            { id: "jp-oni", tier: "VII", name: "O-Ni", cls: "HT", v: "Sell", role: "heavy", r: "Arty magnet." },
+                            { id: "jp-oho", tier: "VIII", name: "O-Ho", cls: "HT", v: "Sell", role: "heavy", r: "Awkward mini-turrets." },
+                            { id: "jp-t5", tier: "X", name: "Type 5 Heavy", cls: "HT", v: "Keep", role: "heavy", r: "Fun meme super-heavy bunker." }
+                        ]
+                    }
+                ]
+            };
+
+            /* -----------------------------------------------------------------
+               3. COLD WAR TECH TREES (3 FACTIONS, ERA 1 -> ERA 2 -> ERA 3)
+               ----------------------------------------------------------------- */
+            const CW_TREES = {
+                "Western Alliance": [
+                    {
+                        title: "USA Patton → M1A2 Abrams Line",
+                        tanks: [
+                            { id: "cw-m46a1", tier: "Era 1", name: "M46A1 Patton", cls: "MT", v: "Sell", role: "medium", r: "Starter Era 1 tank; sell for silver once past." },
+                            { id: "cw-m47", tier: "Era 1", name: "M47 Patton", cls: "MT", v: "Sell", role: "medium", r: "Transition tank." },
+                            { id: "cw-m48pi", tier: "Era 1", name: "M48A5PI", cls: "MT", v: "Keep", role: "medium", r: "Top Era 1 brawler & silver earner." },
+                            { id: "cw-m60a1", tier: "Era 2", name: "M60A1 Patton", cls: "MT", v: "Sell", role: "cwMbt", r: "Vulnerable to ATGMs." },
+                            { id: "cw-m60a3", tier: "Era 2", name: "M60A3 Patton", cls: "MT", v: "Keep", role: "cwMbt", r: "Great Era 2 gun handling." },
+                            { id: "cw-m1", tier: "Era 3", name: "M1 Abrams", cls: "HT", v: "Sell", role: "cwMbt", r: "M1A1/A2 strictly outperform it." },
+                            { id: "cw-m1a1", tier: "Era 3", name: "M1A1 Abrams", cls: "HT", v: "Keep", role: "cwMbt", r: "Punchy 120mm gun & blazing speed." },
+                            { id: "cw-m1a2", tier: "Era 3", name: "M1A2 Abrams", cls: "HT", v: "Keep", role: "cwMbt", r: "Iconic top-tier Cold War MBT." }
+                        ]
+                    },
+                    {
+                        title: "Germany Leopard 1 → Leopard 2A5",
+                        tanks: [
+                            { id: "cw-leo1", tier: "Era 2", name: "Leopard 1", cls: "MT", v: "Keep", role: "cwMbt", r: "Blistering speed & surgical 105mm." },
+                            { id: "cw-leo2a5", tier: "Era 3", name: "Leopard 2A5", cls: "HT", v: "Keep", role: "cwMbt", r: "#1 all-round Era 3 MBT." }
+                        ]
+                    },
+                    {
+                        title: "USA Light / IFV (M3A2 Bradley)",
+                        tanks: [
+                            { id: "cw-m41a1", tier: "Era 1", name: "M41A1 Walker", cls: "LT", v: "Keep", role: "light", r: "Zippy Era 1 scout & silver printer." },
+                            { id: "cw-t92", tier: "Era 1", name: "T92", cls: "LT", v: "Sell", role: "light", r: "Stepping stone; sell for silver." },
+                            { id: "cw-brad", tier: "Era 3", name: "M3A2 Bradley", cls: "LT", v: "Keep", role: "cwAtgm", r: "Deadly 25mm autocannon + TOW-2B ATGMs." }
+                        ]
+                    }
+                ],
+                "Eastern Alliance": [
+                    {
+                        title: "Soviet T-44A → T-72BU Line",
+                        tanks: [
+                            { id: "cw-t44a", tier: "Era 1", name: "T-44A", cls: "MT", v: "Split", role: "medium", r: "Hub branching to T-72BU & T-64BV lines." },
+                            { id: "cw-t54", tier: "Era 1", name: "T-54", cls: "MT", v: "Keep", role: "medium", r: "Strong sloped armor in Era 1." },
+                            { id: "cw-t55a", tier: "Era 1", name: "T-55A", cls: "MT", v: "Sell", role: "medium", r: "Sell once into Era 2." },
+                            { id: "cw-t62", tier: "Era 2", name: "T-62", cls: "MT", v: "Sell", role: "cwMbt", r: "Stepping stone to T-72A." },
+                            { id: "cw-t72a", tier: "Era 2", name: "T-72A", cls: "HT", v: "Keep", role: "cwMbt", r: "Dominant Era 2 MBT." },
+                            { id: "cw-t72av", tier: "Era 2", name: "T-72AV", cls: "HT", v: "Keep", role: "cwMbt", r: "ERA blocks ATGMs reliably." },
+                            { id: "cw-t72bu", tier: "Era 3", name: "T-72BU", cls: "HT", v: "Keep", role: "cwMbt", r: "Pinnacle Eastern Alliance Era 3 brawler." }
+                        ]
+                    },
+                    {
+                        title: "Polish / Multi-Nation → T-72M2E Moderna",
+                        tanks: [
+                            { id: "cw-430u", tier: "Era 1", name: "Obj. 430 U", cls: "MT", v: "Keep", role: "medium", r: "Heavy brawler armor in Era 1." },
+                            { id: "cw-merida", tier: "Era 2", name: "T-55AM Merida", cls: "MT", v: "Keep", role: "cwMbt", r: "Tough Polish Era 2 medium." },
+                            { id: "cw-twardy", tier: "Era 3", name: "PT-91 Twardy", cls: "HT", v: "Keep", role: "cwMbt", r: "Great Polish ERA MBT." },
+                            { id: "cw-moderna", tier: "Era 3", name: "T-72M2E Moderna", cls: "HT", v: "Keep", role: "cwMbt", r: "125mm gun + twin 20mm roof autocannons." }
+                        ]
+                    }
+                ],
+                Independent: [
+                    {
+                        title: "Japan STB-1 → Type 90 Line",
+                        tanks: [
+                            { id: "cw-sta3", tier: "Era 1", name: "STA-3", cls: "MT", v: "Sell", role: "medium", r: "Japanese Era 1 starter." },
+                            { id: "cw-stb69", tier: "Era 1", name: "STB-1 '69", cls: "MT", v: "Keep", role: "medium", r: "Nimble Era 1 ridgeline star." },
+                            { id: "cw-t74e", tier: "Era 2", name: "Type 74 Mod E", cls: "MT", v: "Keep", role: "cwMbt", r: "Crisp Era 2 medium." },
+                            { id: "cw-t90", tier: "Era 3", name: "Type 90", cls: "HT", v: "Keep", role: "cwMbt", r: "Blistering autoloader-speed Era 3 MBT." }
+                        ]
+                    },
+                    {
+                        title: "ATGM Destroyer Line (Wiesel 1A2 TOW)",
+                        tanks: [
+                            { id: "cw-jpz", tier: "Era 1", name: "Kanonenjagdpanzer", cls: "TD", v: "Keep", role: "sniperTd", r: "Stealthy Era 1 speed sniper." },
+                            { id: "cw-rak2", tier: "Era 2", name: "Raketenjagdpanzer 2", cls: "TD", v: "Keep", role: "cwAtgm", r: "Twin ATGM launcher menace." },
+                            { id: "cw-wies", tier: "Era 3", name: "Wiesel 1A2 TOW", cls: "TD", v: "Keep", role: "cwAtgm", r: "Tiny, hyper-stealthy Era 3 TOW assassin." }
+                        ]
+                    }
+                ]
+            };
+
+            /* -----------------------------------------------------------------
+               4. TOP 3 BEST & MOST FUN IN CLASS DATA
+               ----------------------------------------------------------------- */
+            const TOP3_DATA = {
+                WWII: [
+                    {
+                        cls: "Heavy Tanks",
+                        picks: [
+                            { rank: 1, name: "Super Conqueror", group: "UK", tier: "Tier X", id: "uk-sconq", verdict: "MUST KEEP", why: "Unmatched ridgeline DPM, surgical gun handling, and spaced turret armor.", line: "KEEP: Caernarvon, Conqueror, S. Conq | SELL: Churchills & Black Prince" },
+                            { rank: 2, name: "FV230 Canopener", group: "UK", tier: "Tier X", id: "uk-cano", verdict: "KEEP", why: "Devastating British dual-barrel heavy that deletes peekers with double salvos.", line: "KEEP: FV227, FV229, Canopener | SELL: FV224 Chopper" },
+                            { rank: 3, name: "IS-7", group: "USSR", tier: "Tier X", id: "ru-is7", verdict: "MUST KEEP", why: "Forgiving fast spearhead heavy unlocked right from the IS-3 hub.", line: "KEEP: KV-1, T-10, IS-7, Obj. 277 | SELL: KV-1S & IS" }
+                        ]
+                    },
+                    {
+                        cls: "Medium Tanks",
+                        picks: [
+                            { rank: 1, name: "Leopard 1", group: "Germany", tier: "Tier X", id: "ge-leo1", verdict: "MUST KEEP", why: "70 km/h speed paired with the sharpest, highest-velocity 105mm gun in WWII.", line: "KEEP: Leopard PT A, Leopard 1 | SELL: VK 30.01/02 D & Indien-Pz" },
+                            { rank: 2, name: "M48A5 Patton", group: "USA", tier: "Tier X", id: "us-m48", verdict: "KEEP", why: "Effortless snap-shotting gun handling, view range, and ridgeline comfort.", line: "KEEP: Easy 8, T20, M46, M48A5 | SELL: M26 Pershing" },
+                            { rank: 3, name: "B-C 25 t", group: "France", tier: "Tier X", id: "fr-bc25", verdict: "KEEP", why: "Adrenaline-fueled 5-shot assassin that clips isolated enemies in seconds.", line: "KEEP: ELC bis, B-C 25 t | SELL: AMX 13 75" }
+                        ]
+                    },
+                    {
+                        cls: "Light Tanks",
+                        picks: [
+                            { rank: 1, name: "AMX 13 105", group: "France", tier: "Tier X", id: "fr-13105", verdict: "MUST KEEP", why: "Tiny silhouette + 1,170-dmg 3-shot autoloader for scouting and assassinations.", line: "KEEP: ELC bis, 12 t, 13 90, 13 105 | SELL: AMX 13 75" },
+                            { rank: 2, name: "AMX 13 90", group: "France", tier: "Tier IX", id: "fr-1390", verdict: "MUST KEEP", why: "Tier-for-tier arguably the strongest light tank in WWII mode.", line: "KEEP permanently even after unlocking AMX 13 105" },
+                            { rank: 3, name: "AMX ELC bis", group: "France", tier: "Tier V", id: "fr-elc", verdict: "KEEP", why: "Legendary low-tier stealth go-kart with pure stress-free fun.", line: "KEEP permanently for platoon nights" }
+                        ]
+                    },
+                    {
+                        cls: "Tank Destroyers",
+                        picks: [
+                            { rank: 1, name: "T110E4", group: "USA", tier: "Tier X", id: "us-e4", verdict: "MUST KEEP", why: "750-alpha turret with heavy-tank armor that bullies frontlines.", line: "KEEP: T67, Hellcat, T30, T110E4 | SELL: T25/2 & T28 Prot." },
+                            { rank: 2, name: "Strv 103B", group: "Sweden", tier: "Tier X", id: "se-103b", verdict: "MUST KEEP", why: "Near-invisible Siege-mode laser beam with insane DPM.", line: "KEEP: Udes 03, Strv 103B | SELL: Strv 103-0" },
+                            { rank: 3, name: "Błyskawica", group: "Poland", tier: "Tier X", id: "pl-td10", verdict: "KEEP", why: "Polish deep-rifling mechanic delivers crushing close-range alpha.", line: "KEEP: Gonczewski, Błyskawica | SELL: Kilana" }
+                        ]
+                    },
+                    {
+                        cls: "Artillery (SPG)",
+                        picks: [
+                            { rank: 1, name: "M53/M55", group: "USA", tier: "Tier IX", id: "us-m53", verdict: "MUST KEEP", why: "Wide gun traverse, fast relocation, and great reload make Tier IX the sweet spot.", line: "KEEP: M44 (VI), M53/M55 (IX) | SELL: M12 & M40/M43" },
+                            { rank: 2, name: "ConquerorGC", group: "UK", tier: "Tier X", id: "uk-cgc", verdict: "KEEP", why: "Steepest shell arc in the game drops shells behind hard cover.", line: "KEEP: FV304 (VI), FV3805 (IX), ConquerorGC (X)" },
+                            { rank: 3, name: "B-C 155 58", group: "France", tier: "Tier X", id: "fr-bc155", verdict: "KEEP", why: "Fully rotating turret + 3-round drum lets you relocate like a medium.", line: "KEEP: B-C 155 58 (X)" }
+                        ]
+                    }
+                ],
+                CW: [
+                    {
+                        cls: "Heavy Tanks (MBTs)",
+                        picks: [
+                            { rank: 1, name: "Leopard 2A5", group: "Western Alliance", tier: "Era 3", id: "cw-leo2a5", verdict: "MUST KEEP", why: "Arrowhead turret armor, 70+ km/h speed, and laser 120mm gun.", line: "KEEP: Leopard 1 (Era 2), Leopard 2A5 (Era 3)" },
+                            { rank: 2, name: "T-72BU", group: "Eastern Alliance", tier: "Era 3", id: "cw-t72bu", verdict: "MUST KEEP", why: "Kontakt-5 ERA shrugs off ATGMs while printing massive silver.", line: "KEEP: T-54, T-72A, T-72AV, T-72BU | SELL: T-55A & T-62" },
+                            { rank: 3, name: "M1A2 Abrams", group: "Western Alliance", tier: "Era 3", id: "cw-m1a2", verdict: "KEEP", why: "Unmatched frontal survivability and gun depression in Era 3.", line: "KEEP: M48A5PI, M60A3, M1A1, M1A2 | SELL: M46A1, M47, M60A1, M1" }
+                        ]
+                    },
+                    {
+                        cls: "Medium Tanks",
+                        picks: [
+                            { rank: 1, name: "M48A5PI", group: "Western Alliance", tier: "Era 1", id: "cw-m48pi", verdict: "MUST KEEP", why: "Dominates Era 1 with zero ATGMs and effortless silver earning.", line: "KEEP: M48A5PI | SELL: M46A1 & M47" },
+                            { rank: 2, name: "STB-1 '69", group: "Independent", tier: "Era 1", id: "cw-stb69", verdict: "KEEP", why: "Hydropneumatic depression + high DPM shred Era 1 ridgelines.", line: "KEEP: STB-1 '69, Type 74 Mod E, Type 90 | SELL: STA-3" },
+                            { rank: 3, name: "T-55AM Merida", group: "Eastern Alliance", tier: "Era 2", id: "cw-merida", verdict: "KEEP", why: "Tough Polish Era 2 brawler leading into T-72M2E Moderna.", line: "KEEP: Obj. 430 U, T-55AM Merida, PT-91 Twardy, Moderna" }
+                        ]
+                    },
+                    {
+                        cls: "Light Tanks & IFVs",
+                        picks: [
+                            { rank: 1, name: "M3A2 Bradley", group: "Western Alliance", tier: "Era 3", id: "cw-brad", verdict: "MUST KEEP", why: "TOW-2B top-attack missiles + rapid 25mm autocannon shred MBTs.", line: "KEEP: M41A1 Walker, M3A2 Bradley | SELL: T92" },
+                            { rank: 2, name: "M41A1 Walker", group: "Western Alliance", tier: "Era 1", id: "cw-m41a1", verdict: "KEEP", why: "Blistering Era 1 speed and huge spotting silver totals.", line: "KEEP: M41A1 Walker permanently for Era 1" },
+                            { rank: 3, name: "T-72M2E Moderna", group: "Eastern Alliance", tier: "Era 3", id: "cw-moderna", verdict: "KEEP", why: "Twin 20mm roof autocannons chew up lights alongside its 125mm gun.", line: "KEEP: PT-91 Twardy, T-72M2E Moderna" }
+                        ]
+                    },
+                    {
+                        cls: "Tank Destroyers / ATGM",
+                        picks: [
+                            { rank: 1, name: "Wiesel 1A2 TOW", group: "Independent", tier: "Era 3", id: "cw-wies", verdict: "MUST KEEP", why: "Golf-cart size, insane camo, and lethal TOW missiles.", line: "KEEP: Kanonenjagdpanzer, Raketenjagdpanzer 2, Wiesel 1A2 TOW" },
+                            { rank: 2, name: "Raketenjagdpanzer 2", group: "Independent", tier: "Era 2", id: "cw-rak2", verdict: "KEEP", why: "Twin ATGM rails and stealth ambush Era 2 MBTs.", line: "KEEP permanently for Era 2" },
+                            { rank: 3, name: "Kanonenjagdpanzer", group: "Independent", tier: "Era 1", id: "cw-jpz", verdict: "KEEP", why: "70 km/h speed & surgical 90mm sniper in Era 1.", line: "KEEP permanently for Era 1" }
+                        ]
+                    }
+                ]
+            };
+
+            /* -----------------------------------------------------------------
+               5. STATE & HELPERS
+               ----------------------------------------------------------------- */
+            const STORAGE_KEY = "wotma_assistant_clean_v1";
+            let state = {
+                activeTab: "top3",
+                top3Mode: "WWII",
+                ww2Nation: "USA",
+                cwFaction: "Western Alliance",
+                grinds: []
+            };
+            let currentInspected = null;
+
+            function esc(str) {
+                return String(str == null ? "" : str).replace(/[&<>"']/g, function (m) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m];
+                });
+            }
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && typeof parsed === "object") {
+                            state = Object.assign({}, state, parsed);
+                            if (!Array.isArray(state.grinds)) state.grinds = [];
+                        }
+                    }
+                } catch (e) {
+                    state.grinds = [];
+                }
+            }
+
+            function saveState() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                document.getElementById("grindBadgeCount").textContent = state.grinds.length;
+            }
+
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = document.getElementById("toast");
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+            }
+
+            function findTankById(mode, id) {
+                const src = mode === "WWII" ? WW2_TREES : CW_TREES;
+                const keys = Object.keys(src);
+                for (let i = 0; i < keys.length; i++) {
+                    const group = keys[i];
+                    const branches = src[group];
+                    for (let j = 0; j < branches.length; j++) {
+                        const tanks = branches[j].tanks;
+                        for (let k = 0; k < tanks.length; k++) {
+                            if (tanks[k].id === id) {
+                                return { tank: tanks[k], mode: mode, group: group };
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+
+            /* -----------------------------------------------------------------
+               6. TAB SWITCHING
+               ----------------------------------------------------------------- */
+            function switchTab(tabId) {
+                state.activeTab = tabId;
+                saveState();
+                document.querySelectorAll(".tab-btn").forEach(function (btn) {
+                    btn.classList.toggle("active", btn.dataset.tab === tabId);
+                });
+                document.querySelectorAll(".tab-view").forEach(function (view) {
+                    view.classList.toggle("active", view.id === "tab-" + tabId);
+                });
+                if (tabId === "top3") renderTop3();
+                if (tabId === "ww2") renderTree("WWII");
+                if (tabId === "cw") renderTree("CW");
+                if (tabId === "grinds") renderGrinds();
+                if (tabId === "ref") renderReference();
+            }
+
+            /* -----------------------------------------------------------------
+               7. RENDER: TOP 3 BEST & MOST FUN IN CLASS
+               ----------------------------------------------------------------- */
+            function renderTop3() {
+                document.querySelectorAll("#top3ModeBar .subtab-btn").forEach(function (btn) {
+                    btn.classList.toggle("active", btn.dataset.mode === state.top3Mode);
+                });
+                const groups = TOP3_DATA[state.top3Mode] || [];
+                const isCw = state.top3Mode === "CW";
+                document.getElementById("top3Content").innerHTML = groups.map(function (g) {
+                    return (
+                        '<div class="panel">' +
+                            '<div class="section-header" style="margin-bottom:10px;">' +
+                                '<div class="section-title" style="' + (isCw ? "color:#7dd3fc;" : "") + '">' +
+                                    '<span class="pill ' + (isCw ? "pill-cw" : "pill-keep") + '">' + esc(state.top3Mode) + '</span>' +
+                                    esc(g.cls) +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="grid-3">' +
+                                g.picks.map(function (p) {
+                                    return (
+                                        '<div class="card" style="display:flex; flex-direction:column; gap:8px;">' +
+                                            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">' +
+                                                '<div style="display:flex; align-items:center; gap:9px;">' +
+                                                    '<span class="rank-pill rank-' + p.rank + '">#' + p.rank + '</span>' +
+                                                    '<div>' +
+                                                        '<div style="font-size:14.5px; font-weight:800;">' + esc(p.name) + '</div>' +
+                                                        '<div style="font-size:11px; color:var(--text-muted);">' + esc(p.group) + ' &bull; ' + esc(p.tier) + '</div>' +
+                                                    '</div>' +
+                                                '</div>' +
+                                                '<span class="pill pill-keep">' + esc(p.verdict) + '</span>' +
+                                            '</div>' +
+                                            '<p style="font-size:12.5px; color:var(--text-main);">' + esc(p.why) + '</p>' +
+                                            '<div style="background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:7px 9px; font-size:11px; color:var(--text-muted);">' +
+                                                '<strong style="color:var(--gold);">Line Keep/Sell:</strong> ' + esc(p.line) +
+                                            '</div>' +
+                                            '<button class="btn btn-primary btn-sm" style="margin-top:auto;" data-jump-mode="' + esc(state.top3Mode) + '" data-jump-group="' + esc(p.group) + '" data-jump-id="' + esc(p.id) + '">' +
+                                                'View in Tech Tree &amp; Loadout &rarr;' +
+                                            '</button>' +
+                                        '</div>'
+                                    );
+                                }).join("") +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join("");
+            }
+
+            /* -----------------------------------------------------------------
+               8. RENDER: WWII & COLD WAR TECH TREES
+               ----------------------------------------------------------------- */
+            function renderTree(mode) {
+                const isCw = mode === "CW";
+                const src = isCw ? CW_TREES : WW2_TREES;
+                const activeGroup = isCw ? state.cwFaction : state.ww2Nation;
+                const barEl = document.getElementById(isCw ? "cwFactionBar" : "ww2NationBar");
+                const contentEl = document.getElementById(isCw ? "cwTreeContent" : "ww2TreeContent");
+                const summaryEl = document.getElementById(isCw ? "cwSummaryPills" : "ww2SummaryPills");
+
+                barEl.innerHTML = Object.keys(src).map(function (name) {
+                    const cls = "subtab-btn" + (isCw ? " cw" : "") + (name === activeGroup ? " active" : "");
+                    return '<button class="' + cls + '" data-tree-mode="' + mode + '" data-tree-group="' + esc(name) + '">' + esc(name) + '</button>';
+                }).join("");
+
+                const branches = src[activeGroup] || [];
+                let keeps = 0, sells = 0, splits = 0;
+                branches.forEach(function (b) {
+                    b.tanks.forEach(function (t) {
+                        if (t.v === "Keep") keeps++;
+                        else if (t.v === "Sell") sells++;
+                        else splits++;
+                    });
+                });
+                summaryEl.innerHTML =
+                    '<span class="pill pill-keep">KEEP: ' + keeps + '</span>' +
+                    '<span class="pill pill-sell">SELL: ' + sells + '</span>' +
+                    '<span class="pill pill-split">SPLIT: ' + splits + '</span>';
+
+                contentEl.innerHTML = branches.map(function (b) {
+                    const nodesHtml = b.tanks.map(function (t, idx) {
+                        const vCls = t.v === "Keep" ? "v-keep" : t.v === "Sell" ? "v-sell" : "v-split";
+                        const bCls = t.v === "Keep" ? "nb-keep" : t.v === "Sell" ? "nb-sell" : "nb-split";
+                        const arrow = idx < b.tanks.length - 1 ? '<div class="tree-arrow">&rarr;</div>' : '';
+                        return (
+                            '<div class="tree-node ' + vCls + '" data-inspect-mode="' + mode + '" data-inspect-id="' + esc(t.id) + '" role="button" tabindex="0">' +
+                                '<div class="node-top">' +
+                                    '<span class="node-tier ' + (isCw ? "cw" : "") + '">' + esc(t.tier) + '</span>' +
+                                    '<span class="node-cls">' + esc(t.cls) + '</span>' +
+                                '</div>' +
+                                '<div class="node-name">' + esc(t.name) + '</div>' +
+                                '<div class="node-foot">' +
+                                    '<span class="node-badge ' + bCls + '">' + esc(t.v) + '</span>' +
+                                    '<span style="font-size:10px; color:var(--text-dim);">Loadout &rarr;</span>' +
+                                '</div>' +
+                            '</div>' + arrow
+                        );
+                    }).join("");
+
+                    return (
+                        '<div class="branch-wrap">' +
+                            '<div class="branch-header">' +
+                                '<div class="branch-title ' + (isCw ? "cw" : "") + '">' + esc(b.title) + '</div>' +
+                                '<span class="pill">' + esc(activeGroup) + '</span>' +
+                            '</div>' +
+                            '<div class="branch-row">' + nodesHtml + '</div>' +
+                        '</div>'
+                    );
+                }).join("");
+            }
+
+            /* -----------------------------------------------------------------
+               9. SIDE INSPECTOR DRAWER
+               ----------------------------------------------------------------- */
+            function openInspector(mode, id) {
+                const found = findTankById(mode, id);
+                if (!found) return;
+                currentInspected = found;
+                const t = found.tank;
+                const build = ROLE_BUILDS[t.role] || ROLE_BUILDS.medium;
+
+                document.getElementById("drwMeta").textContent = found.mode + " • " + found.group + " • " + t.tier + " • " + t.cls;
+                document.getElementById("drwTitle").textContent = t.name;
+
+                const vPill = t.v === "Keep" ? "pill-keep" : t.v === "Sell" ? "pill-sell" : "pill-split";
+                const vbCls = t.v === "Keep" ? "vb-keep" : t.v === "Sell" ? "vb-sell" : "vb-split";
+                const vHeadline = t.v === "Keep"
+                    ? "VERDICT: KEEP IN GARAGE"
+                    : t.v === "Sell"
+                    ? "VERDICT: SELL AFTER ELITING"
+                    : "VERDICT: BRANCH SPLIT HUB";
+                const silverMsg = t.v === "Keep"
+                    ? "Mount permanent equipment and keep a trained commander assigned."
+                    : t.v === "Sell"
+                    ? "Reclaim 50% silver purchase value and strip equipment once the next tank is unlocked."
+                    : "Hold onto this tank until you unlock both diverging lines, then decide whether to keep or sell.";
+
+                document.getElementById("drwBadges").innerHTML =
+                    '<span class="pill ' + vPill + '">' + esc(t.v.toUpperCase()) + '</span>' +
+                    '<span class="pill pill-cw">ETI Built-In</span>' +
+                    '<span class="pill pill-cw">Sixth Sense Built-In</span>';
+
+                const eqHtml = build.equip.map(function (name, i) {
+                    return (
+                        '<div class="slot-item">' +
+                            '<span class="slot-idx">E' + (i + 1) + '</span>' +
+                            '<div><div class="slot-name">' + esc(name) + '</div><div class="slot-desc">' + esc(EQUIP_MAP[name] || "") + '</div></div>' +
+                        '</div>'
+                    );
+                }).join("");
+
+                const skHtml = build.skills.map(function (name, i) {
+                    const s = SKILL_MAP[name] || { group: "", desc: "" };
+                    return (
+                        '<div class="slot-item">' +
+                            '<span class="slot-idx">S' + (i + 1) + '</span>' +
+                            '<div><div class="slot-name">' + esc(name) + ' <span style="font-size:10px; color:var(--text-dim);">(' + esc(s.group) + ')</span></div><div class="slot-desc">' + esc(s.desc) + '</div></div>' +
+                        '</div>'
+                    );
+                }).join("");
+
+                document.getElementById("drwBody").innerHTML =
+                    '<div class="verdict-banner ' + vbCls + '">' +
+                        '<div style="font-size:12.5px; font-weight:900;">' + vHeadline + '</div>' +
+                        '<div style="font-size:12.5px; color:var(--text-main);">' + esc(t.r) + '</div>' +
+                        '<div style="font-size:11px; color:var(--text-muted); border-top:1px solid rgba(255,255,255,0.08); padding-top:5px;"><strong>Silver Advice:</strong> ' + silverMsg + '</div>' +
+                    '</div>' +
+                    '<div>' +
+                        '<div class="field-label" style="color:var(--gold); margin-bottom:6px;">4 Equipment Slots (Post-Aug 2025)</div>' +
+                        '<div style="display:flex; flex-direction:column; gap:5px;">' + eqHtml + '</div>' +
+                    '</div>' +
+                    '<div>' +
+                        '<div class="field-label" style="color:#7dd3fc; margin-bottom:6px;">9 Commander Skills (Sixth Sense Built-In)</div>' +
+                        '<div style="display:flex; flex-direction:column; gap:5px;">' + skHtml + '</div>' +
+                    '</div>';
+
+                document.getElementById("drawerBackdrop").classList.add("open");
+                document.getElementById("inspectorDrawer").classList.add("open");
+            }
+
+            function closeInspector() {
+                document.getElementById("drawerBackdrop").classList.remove("open");
+                document.getElementById("inspectorDrawer").classList.remove("open");
+            }
+
+            /* -----------------------------------------------------------------
+               10. MY ACTIVE GRINDS (LOCALSTORAGE + JSON BACKUP)
+               ----------------------------------------------------------------- */
+            function renderGrinds() {
+                const box = document.getElementById("grindsList");
+                if (!state.grinds.length) {
+                    box.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No saved tanks yet. Click any tank in the Tech Tree and press <strong>+ Save to My Active Grinds</strong>, or use the custom form above.</div>';
+                    return;
+                }
+                box.innerHTML = state.grinds.map(function (g) {
+                    return (
+                        '<div class="card">' +
+                            '<div class="section-header" style="margin-bottom:8px;">' +
+                                '<div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">' +
+                                    '<strong style="font-size:14.5px;">' + esc(g.name) + '</strong>' +
+                                    '<span class="pill">' + esc(g.tier || "?") + '</span>' +
+                                    '<span class="pill pill-cw">' + esc(g.mode || "WWII") + '</span>' +
+                                '</div>' +
+                                '<button class="btn btn-danger btn-sm" data-delete-grind="' + esc(g.id) + '">Delete</button>' +
+                            '</div>' +
+                            '<div class="grid-2" style="gap:8px;">' +
+                                '<div>' +
+                                    '<label class="field-label">Status</label>' +
+                                    '<select data-grind-status="' + esc(g.id) + '">' +
+                                        '<option value="Grinding"' + (g.status === "Grinding" ? " selected" : "") + '>Grinding</option>' +
+                                        '<option value="Keep"' + (g.status === "Keep" ? " selected" : "") + '>Keep</option>' +
+                                        '<option value="Sold"' + (g.status === "Sold" ? " selected" : "") + '>Sold</option>' +
+                                    '</select>' +
+                                '</div>' +
+                                '<div>' +
+                                    '<label class="field-label">Target / XP Notes</label>' +
+                                    '<input type="text" data-grind-notes="' + esc(g.id) + '" value="' + esc(g.notes || "") + '" placeholder="Add XP or module notes...">' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join("");
+            }
+
+            /* -----------------------------------------------------------------
+               11. EQUIPMENT & SKILLS REFERENCE (LIVE SEARCH)
+               ----------------------------------------------------------------- */
+            function renderReference() {
+                const q = (document.getElementById("refSearchInput").value || "").trim().toLowerCase();
+                const eqFiltered = EQUIPMENT.filter(function (e) {
+                    return !q || e.name.toLowerCase().indexOf(q) !== -1 || e.desc.toLowerCase().indexOf(q) !== -1;
+                });
+                document.getElementById("refEquipGrid").innerHTML = eqFiltered.length
+                    ? eqFiltered.map(function (e) {
+                        return '<div class="card" style="padding:10px;"><div style="font-weight:800; color:var(--gold); margin-bottom:2px;">' + esc(e.name) + '</div><div style="font-size:11.5px; color:var(--text-muted);">' + esc(e.desc) + '</div></div>';
+                    }).join("")
+                    : '<div class="empty-state" style="grid-column:1/-1;">No matching equipment found.</div>';
+
+                const groups = ["Universal", "Commander", "Gunner", "Driver", "Radioman & Loader"];
+                const skillsHtml = groups.map(function (grp) {
+                    const list = SKILLS.filter(function (s) {
+                        return s.group === grp && (!q || s.name.toLowerCase().indexOf(q) !== -1 || s.desc.toLowerCase().indexOf(q) !== -1 || s.group.toLowerCase().indexOf(q) !== -1);
+                    });
+                    if (!list.length) return "";
+                    return (
+                        '<div style="margin-bottom:12px;">' +
+                            '<div class="field-label" style="color:#7dd3fc; margin-bottom:6px;">' + esc(grp) + ' (' + list.length + ')</div>' +
+                            '<div class="grid-3">' +
+                                list.map(function (s) {
+                                    return '<div class="card" style="padding:9px;"><div style="font-weight:800; font-size:12.5px;">' + esc(s.name) + '</div><div style="font-size:11px; color:var(--text-muted);">' + esc(s.desc) + '</div></div>';
+                                }).join("") +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join("");
+                document.getElementById("refSkillsContainer").innerHTML = skillsHtml || '<div class="empty-state">No matching commander skills found.</div>';
+            }
+
+            /* -----------------------------------------------------------------
+               12. EVENT LISTENERS (DELEGATED & ROCK-SOLID)
+               ----------------------------------------------------------------- */
+            document.addEventListener("DOMContentLoaded", function () {
+                loadState();
+                saveState();
+                switchTab(state.activeTab || "top3");
+
+                // Primary tabs
+                document.getElementById("mainTabs").addEventListener("click", function (e) {
+                    const btn = e.target.closest(".tab-btn");
+                    if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+                });
+
+                // Top 3 sub-mode toggle
+                document.getElementById("top3ModeBar").addEventListener("click", function (e) {
+                    const btn = e.target.closest(".subtab-btn");
+                    if (btn && btn.dataset.mode) {
+                        state.top3Mode = btn.dataset.mode;
+                        saveState();
+                        renderTop3();
+                    }
+                });
+
+                // Delegated clicks for Tech Trees, Top 3 Jump, and Delete Grind
+                document.body.addEventListener("click", function (e) {
+                    const jumpBtn = e.target.closest("[data-jump-id]");
+                    if (jumpBtn) {
+                        const mode = jumpBtn.dataset.jumpMode;
+                        const group = jumpBtn.dataset.jumpGroup;
+                        const id = jumpBtn.dataset.jumpId;
+                        if (mode === "WWII") state.ww2Nation = group;
+                        else state.cwFaction = group;
+                        saveState();
+                        switchTab(mode === "WWII" ? "ww2" : "cw");
+                        openInspector(mode, id);
+                        return;
+                    }
+
+                    const treeFilter = e.target.closest("[data-tree-group]");
+                    if (treeFilter) {
+                        const mode = treeFilter.dataset.treeMode;
+                        const group = treeFilter.dataset.treeGroup;
+                        if (mode === "WWII") state.ww2Nation = group;
+                        else state.cwFaction = group;
+                        saveState();
+                        renderTree(mode);
+                        return;
+                    }
+
+                    const node = e.target.closest("[data-inspect-id]");
+                    if (node) {
+                        openInspector(node.dataset.inspectMode, node.dataset.inspectId);
+                        return;
+                    }
+
+                    const delBtn = e.target.closest("[data-delete-grind]");
+                    if (delBtn) {
+                        const id = delBtn.dataset.deleteGrind;
+                        state.grinds = state.grinds.filter(function (g) { return g.id !== id; });
+                        saveState();
+                        renderGrinds();
+                        showToast("Removed tank from My Active Grinds.");
+                    }
+                });
+
+                // Grind status & notes live updates
+                document.getElementById("grindsList").addEventListener("change", function (e) {
+                    const sel = e.target.closest("[data-grind-status]");
+                    if (sel) {
+                        const g = state.grinds.find(function (x) { return x.id === sel.dataset.grindStatus; });
+                        if (g) { g.status = sel.value; saveState(); showToast("Updated status to " + g.status); }
+                    }
+                });
+                document.getElementById("grindsList").addEventListener("input", function (e) {
+                    const inp = e.target.closest("[data-grind-notes]");
+                    if (inp) {
+                        const g = state.grinds.find(function (x) { return x.id === inp.dataset.grindNotes; });
+                        if (g) { g.notes = inp.value; saveState(); }
+                    }
+                });
+
+                // Drawer controls
+                document.getElementById("btnCloseDrawer").addEventListener("click", closeInspector);
+                document.getElementById("btnDoneDrawer").addEventListener("click", closeInspector);
+                document.getElementById("drawerBackdrop").addEventListener("click", closeInspector);
+                document.getElementById("btnSaveToGrinds").addEventListener("click", function () {
+                    if (!currentInspected) return;
+                    const t = currentInspected.tank;
+                    state.grinds.unshift({
+                        id: "g-" + Date.now(),
+                        name: t.name,
+                        mode: currentInspected.mode,
+                        tier: t.tier,
+                        status: t.v === "Sell" ? "Grinding" : "Keep",
+                        notes: "[" + t.v.toUpperCase() + "] " + t.r
+                    });
+                    saveState();
+                    showToast('Saved "' + t.name + '" to My Active Grinds!');
+                });
+
+                // Custom Grind Form
+                document.getElementById("addCustomForm").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const name = document.getElementById("cgName").value.trim();
+                    if (!name) return;
+                    state.grinds.unshift({
+                        id: "g-" + Date.now(),
+                        name: name,
+                        mode: document.getElementById("cgMode").value,
+                        tier: document.getElementById("cgTier").value.trim() || "?",
+                        status: document.getElementById("cgStatus").value,
+                        notes: document.getElementById("cgNotes").value.trim()
+                    });
+                    saveState();
+                    e.target.reset();
+                    renderGrinds();
+                    showToast('Added "' + name + '" to My Active Grinds!');
+                });
+
+                // Export / Import JSON
+                document.getElementById("btnExportJson").addEventListener("click", function () {
+                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "wotma_garage_backup.json";
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast("Exported JSON backup!");
+                });
+                document.getElementById("btnImportTrigger").addEventListener("click", function () {
+                    document.getElementById("importJsonInput").click();
+                });
+                document.getElementById("importJsonInput").addEventListener("change", function (e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function () {
+                        try {
+                            const data = JSON.parse(reader.result);
+                            if (data && Array.isArray(data.grinds)) {
+                                state.grinds = data.grinds;
+                                saveState();
+                                renderGrinds();
+                                showToast("Imported " + state.grinds.length + " saved tank(s)!");
+                            } else {
+                                showToast("Invalid backup JSON format.");
+                            }
+                        } catch (err) {
+                            showToast("Could not parse JSON file.");
+                        }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = "";
+                });
+
+                // Live Reference Search
+                document.getElementById("refSearchInput").addEventListener("input", renderReference);
+            });
+        })();
+    </script>
+</body>
+</html>
