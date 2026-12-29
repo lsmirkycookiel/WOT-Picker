@@ -631,7 +631,7 @@
     <!-- TAB: MAPS & SPAWN COORDINATES -->
     <section id="tab-maps" class="hidden">
       <div class="controls-bar">
-        <input type="text" id="mapSearch" class="search-input" placeholder="Search map (e.g. Prokhorovka, Himmelsdorf, Malinovka, Abbey)..." />
+        <input type="text" id="mapSearch" class="search-input" placeholder="Search map (e.g. Omaha Beach, Prokhorovka, Himmelsdorf, Sand River)..." />
         <select id="mapSpawnFilter" class="select-input">
           <option value="BOTH">Both Spawns</option>
           <option value="NORTH">North / East Spawn (Spawn 1)</option>
@@ -1547,6 +1547,25 @@
 
     const MAPS_DB = [
       {
+        name: "Omaha Beach", type: "Coastal / Beachhead",
+        spawns: {
+          NORTH: {
+            label: "Beach / Assault Spawn (A–C line)",
+            Heavy: { coords: ["B5", "C5", "B6"], tip: "Use wrecked hulls and seawall ledges as temporary cover; push in pairs so defenders cannot isolate one tank." },
+            Medium: { coords: ["C6", "D5", "C7"], tip: "Follow the first wave through gaps rather than crossing open sand alone; flank bunkers once suppression lands." },
+            Light: { coords: ["B4", "C4", "D4"], tip: "Spot bunker firing lanes early, then break contact behind obstacles before taking return fire." },
+            TD: { coords: ["A5", "B5", "A6"], tip: "Counter-snipe exposed pillbox/ridge embrasures from the back edge of the beachhead." }
+          },
+          SOUTH: {
+            label: "Bluff / Defender Spawn (H–K line)",
+            Heavy: { coords: ["H5", "J5", "H6"], tip: "Anchor the bluff parapets with hull-down angles; rotate to whichever breach takes heavy armor." },
+            Medium: { coords: ["G6", "H7", "J6"], tip: "Crossfire beach pushers from elevated flanks and fall back before a coordinated breach surrounds you." },
+            Light: { coords: ["G5", "H4", "G6"], tip: "Hold early spot lines on the approach lanes and relocate once attackers clear the sand." },
+            TD: { coords: ["J6", "K5", "K7"], tip: "Lock down the main sand corridors from concealed rear ledges; shift sides as the beach opens." }
+          }
+        }
+      },
+      {
         name: "Prokhorovka", type: "Open Field",
         spawns: {
           NORTH: {
@@ -1697,7 +1716,160 @@
             TD: { coords: ["J5", "J7", "H3"], tip: "Sit on the southern ridge to lock down both the mid valley and castle exit." }
           }
         }
+      },
+      {
+        name: "Sand River", type: "Desert Dunes",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["D7", "E7", "F8"], tip: "Work the dune crests around the central ruins without exposing your lower plate." },
+            Medium: { coords: ["E5", "F5", "G6"], tip: "Contest mid dunes for crossfire into both flanks." },
+            Light: { coords: ["F4", "E4", "G4"], tip: "Spot crest pokers early, then drop behind dunes to stay unlit." },
+            TD: { coords: ["B5", "C6", "A7"], tip: "Hold rear dune lines covering the central dip." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["G7", "F7", "E8"], tip: "Trade across the dune ridges and hold the eastern flank." },
+            Medium: { coords: ["F5", "E5", "D6"], tip: "Rotate between mid dunes and west ridges to punish overextensions." },
+            Light: { coords: ["G4", "F4", "H5"], tip: "Use reverse-slope dunes to spot without sitting on the skyline." },
+            TD: { coords: ["J5", "K6", "H8"], tip: "Cover the central crossing lanes from back ridges." }
+          }
+        }
+      },
+      {
+        name: "Ghost Town", type: "Urban / Ruins",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["C7", "D7", "E8"], tip: "Brawl the central block corners and sidescrape rubble lanes." },
+            Medium: { coords: ["E5", "F6", "D5"], tip: "Use alleyways for short peeks and punish tanks crossing open plazas." },
+            Light: { coords: ["F4", "E4", "G5"], tip: "Grab early mid-lane vision, then play cleanup around ruined buildings." },
+            TD: { coords: ["B5", "B6", "C8"], tip: "Hold long sightlines down the outer avenues." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["G7", "H7", "F8"], tip: "Anchor the main street corners and trade shots on reload." },
+            Medium: { coords: ["F5", "E6", "H5"], tip: "Contest mid crossfire angles and collapse on isolated targets." },
+            Light: { coords: ["G4", "H4", "F4"], tip: "Spot flanking pushes early and stay out of tight corner trades." },
+            TD: { coords: ["J5", "J6", "H8"], tip: "Cover the main approach lanes from rear ruins." }
+          }
+        }
+      },
+      {
+        name: "Fisherman's Bay", type: "Town / Coast",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["C8", "D8", "E8"], tip: "Fight through the town blocks and control the central crossing." },
+            Medium: { coords: ["E5", "F5", "D4"], tip: "Work the west/mid ridges for shots into the harbor road." },
+            Light: { coords: ["F3", "E3", "G4"], tip: "Use shoreline bushes carefully; avoid getting trapped on the peninsula." },
+            TD: { coords: ["B4", "B6", "C9"], tip: "Watch the town exit and west approach from elevated cover." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["H8", "G8", "F8"], tip: "Hold the town corners and push once mid crossfire is cleared." },
+            Medium: { coords: ["F5", "G5", "H4"], tip: "Contest the center/west line to support whichever flank breaks." },
+            Light: { coords: ["G3", "F3", "H3"], tip: "Spot early advances along the coast and fall back before losing support." },
+            TD: { coords: ["J4", "J6", "H9"], tip: "Cover the harbor lanes and punish tanks pushing the center." }
+          }
+        }
+      },
+      {
+        name: "Steppes", type: "Steppe / Ridges",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["C8", "D8", "D9"], tip: "Contest the eastern heavy lane and trade hull-down." },
+            Medium: { coords: ["E6", "F6", "D5"], tip: "Use central ridges for crossfire across the valley." },
+            Light: { coords: ["F5", "E5", "G5"], tip: "Spot the mid valley early without overcommitting into TD lanes." },
+            TD: { coords: ["B5", "B7", "C9"], tip: "Hold rear ridge cover overlooking the east/center lanes." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["H8", "G8", "G9"], tip: "Push the east corridor with hull-down angles." },
+            Medium: { coords: ["F6", "E6", "H5"], tip: "Flex between mid ridges and west cover to punish rotations." },
+            Light: { coords: ["G5", "F5", "H6"], tip: "Light early crossings and relocate if a flank folds." },
+            TD: { coords: ["J5", "J7", "H9"], tip: "Cover the valley and east push from back ridges." }
+          }
+        }
+      },
+      {
+        name: "Mountain Pass", type: "Alpine / Bridges",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["C7", "D7", "E8"], tip: "Hold the ice/bridge choke points and trade patiently." },
+            Medium: { coords: ["E5", "F6", "D5"], tip: "Support the center/bridge fight and watch for valley flanks." },
+            Light: { coords: ["F5", "E4", "G6"], tip: "Spot early crossings and avoid narrow bridge brawls." },
+            TD: { coords: ["B5", "C8", "A6"], tip: "Cover the bridge approaches from elevated ledges." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["H7", "G7", "F8"], tip: "Anchor the main corridor and punish over-peeking hulls." },
+            Medium: { coords: ["F5", "G6", "H5"], tip: "Contest mid angles and rotate to whichever bridge opens." },
+            Light: { coords: ["G5", "H4", "F6"], tip: "Keep lanes lit early and play late-game cleanup." },
+            TD: { coords: ["J5", "H8", "K6"], tip: "Watch the bridge exits from rear cover." }
+          }
+        }
+      },
+      {
+        name: "Mines", type: "Hill / Town",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["E5", "F5", "D6"], tip: "Contest the center hill early or hold the west/east flanks if out-sped." },
+            Medium: { coords: ["E5", "F6", "E7"], tip: "Race for hill control to gain map-wide shots." },
+            Light: { coords: ["E5", "E6", "F5"], tip: "Early hill spot is decisive; drop back if crossfired." },
+            TD: { coords: ["B5", "C7", "A6"], tip: "Cover the hill climb and coastal road." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["F5", "E5", "G6"], tip: "Push hill or anchor the town/island lanes depending on team speed." },
+            Medium: { coords: ["F5", "E6", "F7"], tip: "Support the hill rush and punish tanks leaving cover." },
+            Light: { coords: ["F5", "F6", "E5"], tip: "Spot early hill climbers and stay mobile." },
+            TD: { coords: ["J5", "H7", "K6"], tip: "Hold rear lanes overlooking the center hill." }
+          }
+        }
+      },
+      {
+        name: "Murovanka", type: "Forest / Ridge",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["C7", "D7", "D8"], tip: "Work the east forest ridges carefully; avoid sitting in open magic-forest bushes." },
+            Medium: { coords: ["E5", "F6", "D5"], tip: "Play mid ridges and punish tanks crossing the central gap." },
+            Light: { coords: ["F4", "E4", "G5"], tip: "Spot the forest edge early without getting trapped in close cover." },
+            TD: { coords: ["B4", "B6", "C8"], tip: "Hold back-line sniper angles into the forest." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["H7", "G7", "G8"], tip: "Contest the forest/ridge line and trade with cover." },
+            Medium: { coords: ["F5", "E6", "H5"], tip: "Support mid crossfire and flex to whichever flank breaks." },
+            Light: { coords: ["G4", "F4", "H4"], tip: "Spot early pushes and preserve HP for late-game cleanup." },
+            TD: { coords: ["J4", "J6", "H8"], tip: "Cover the approach lanes from rear tree lines." }
+          }
+        }
+      },
+      {
+        name: "Ensk", type: "Tight Urban",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["C6", "D6", "E7"], tip: "Brawl the rail yard and building corners; sidescrape tightly." },
+            Medium: { coords: ["E5", "F5", "D4"], tip: "Take short cross-street shots and support heavy trades." },
+            Light: { coords: ["F4", "E4", "G5"], tip: "Stay alive early; use speed for late-game resets." },
+            TD: { coords: ["B5", "B7", "C8"], tip: "Hold street corridors behind your frontline." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["G6", "H6", "F7"], tip: "Anchor the rail/city corners and trade on enemy reloads." },
+            Medium: { coords: ["F5", "E5", "H4"], tip: "Punish over-peeking hulls across the intersections." },
+            Light: { coords: ["G4", "H4", "F4"], tip: "Avoid trading shots early; flank once lines open." },
+            TD: { coords: ["J5", "J7", "H8"], tip: "Cover the main streets from rear alleys." }
+          }
+        }
       }
+    
     ];
 
     function renderMaps() {
