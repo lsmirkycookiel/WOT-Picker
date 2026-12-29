@@ -1779,6 +1779,11 @@
       `;
 
       const picked = computeOptimalEquipment(tk, Array.from(activeStats));
+      const auditInfo = window.__lastEquipAudit;
+      const blockedHtml = (auditInfo && auditInfo.tankId === tk.id && auditInfo.blockedAudit.length)
+        ? `<div class="hard-blocked-note"><strong>Why some gear is blocked here:</strong> ${auditInfo.blockedAudit.map(b => `${b.eq.name} (${b.reason})`).join(" • ")}</div>`
+        : "";
+
       document.getElementById("dEquipList").innerHTML = blockedHtml + picked.map((item, idx) => `
         <div class="slot-card">
           <div class="slot-left">
@@ -1791,11 +1796,6 @@
           <button type="button" class="exclude-btn" data-exclude-eq="${item.eq.id}" title="Exclude this equipment on ${tk.name}">&times; Unavailable</button>
         </div>
       `).join("");
-
-      const auditInfo = window.__lastEquipAudit;
-      const blockedHtml = (auditInfo && auditInfo.tankId === tk.id && auditInfo.blockedAudit.length)
-        ? `<div class="hard-blocked-note"><strong>Why some gear is blocked here:</strong> ${auditInfo.blockedAudit.map(b => `${b.eq.name} (${b.reason})`).join(" • ")}</div>`
-        : "";
       const excludedIds = excludedEquipmentByTank[tk.id] || [];
       const stripEl = document.getElementById("dExcludedStrip");
       if (excludedIds.length) {
