@@ -401,6 +401,137 @@
     .map-coord { display: inline-block; font-size: 11px; font-weight: 800; color: var(--gold); background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.35); border-radius: 5px; padding: 1px 6px; margin-right: 4px; }
     .map-role-row { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px; }
     .map-role-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--blue); margin-bottom: 3px; }
+
+    /* V6: Compact One-Screen Drawer Layout, Dashed Stat Delta Bars, Slot Dropdowns & Spread/Armor */
+    .drawer { width: min(760px, 100vw); }
+    .drawer-body { padding: 12px 16px; gap: 10px; }
+    .drawer-header { padding: 12px 16px; }
+    .drawer-top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    @media (max-width: 680px) {
+      .drawer-top-grid { grid-template-columns: 1fr; }
+    }
+    .compact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stat-bar-row { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+    .stat-bar-label { width: 78px; color: var(--text-muted); font-weight: 600; flex-shrink: 0; }
+    .stat-bar-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .stat-bar-base {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, var(--amber), var(--gold));
+      border-radius: 999px;
+      z-index: 1;
+    }
+    .stat-bar-inc {
+      position: absolute;
+      top: 1px; bottom: 1px;
+      background: repeating-linear-gradient(
+        90deg,
+        #10b981 0px, #10b981 4px,
+        rgba(16,185,129,0.22) 4px, rgba(16,185,129,0.22) 7px
+      );
+      border-right: 2px dashed #34d399;
+      z-index: 2;
+    }
+    .stat-bar-dec {
+      position: absolute;
+      top: 1px; bottom: 1px;
+      background: repeating-linear-gradient(
+        90deg,
+        #ef4444 0px, #ef4444 4px,
+        rgba(239,68,68,0.22) 4px, rgba(239,68,68,0.22) 7px
+      );
+      border-left: 2px dashed #f87171;
+      z-index: 2;
+    }
+    .stat-bar-val {
+      width: 58px;
+      text-align: right;
+      color: var(--text-main);
+      font-weight: 700;
+      flex-shrink: 0;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .delta-pos { color: #34d399; }
+    .delta-neg { color: #f87171; }
+    .slot-list { gap: 6px; }
+    .slot-card { padding: 7px 9px; gap: 8px; align-items: center; }
+    .slot-num-btn {
+      font-size: 11px; font-weight: 800; color: var(--amber);
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 4px 7px;
+      flex-shrink: 0;
+      min-width: 38px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .slot-num-btn:hover { background: rgba(245, 158, 11, 0.28); }
+    .slot-num-btn.is-manual { color: var(--blue); border-color: var(--blue); background: rgba(56, 189, 248, 0.15); }
+    .slot-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      max-width: 100%;
+    }
+    .spread-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 560px) { .spread-grid { grid-template-columns: 1fr; } }
+    .spread-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 11.5px;
+    }
+    .spread-card strong {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--blue);
+      margin-bottom: 2px;
+    }
+    .armor-pos-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 11.5px;
+      color: var(--text-main);
+    }
+    .armor-pos-box strong { color: var(--gold); }
+    .stat-pill { padding: 4px 10px; font-size: 11px; }
+
   </style>
 </head>
 <body>
@@ -570,39 +701,52 @@
     </div>
 
     <div class="drawer-body">
-      <div class="profile-box">
-        <div style="font-size:13px; color:var(--text-main);"><strong style="color:var(--gold);">Known for:</strong> <span id="dNote"></span></div>
+      <div class="drawer-top-grid">
+        <!-- LEFT: Live Stat Bars with Dashed Equipment Deltas + AP/Vision Spreads -->
+        <div class="compact-card">
+          <div class="drawer-section-title" style="margin-bottom:2px;">
+            <span>Live Stats (Base vs. Equipped)</span>
+            <span style="font-size:10px; color:var(--text-muted); font-weight:500;">
+              <span class="delta-pos">--- +Gain</span> &nbsp;<span class="delta-neg">--- -Loss</span>
+            </span>
+          </div>
+          <div id="dStatBars" style="display:flex; flex-direction:column; gap:5px;"></div>
+          <div class="spread-grid" style="margin-top:4px;">
+            <div class="spread-card">
+              <strong>AP Damage &amp; Pen Spread</strong>
+              <div id="dApSpread">—</div>
+            </div>
+            <div class="spread-card">
+              <strong>Vision / Concealment Spread</strong>
+              <div id="dVisionCamoSpread">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: 5-Stat Optimizer + Clickable E1-E4 Equipment Slots with Dropdown -->
+        <div class="compact-card">
+          <div class="drawer-section-title" style="margin-bottom:2px;">
+            <span>Equipment (Click E1–E4 to pick)</span>
+            <button class="btn" id="resetStatsBtn" style="padding:2px 7px; font-size:10px;">Reset Auto</button>
+          </div>
+          <div class="stat-pills" id="statPillsContainer" style="margin-bottom:2px;"></div>
+          <div class="optimizer-meta" style="margin-bottom:2px;">
+            <span id="autoloaderRuleHint" style="color:var(--amber); font-size:10px;"></span>
+          </div>
+          <div class="slot-list" id="dEquipList"></div>
+          <div id="dExcludedStrip" class="excluded-strip hidden" style="margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <!-- Armor Positioning & Playstyle Profile -->
+      <div class="profile-box" style="padding:10px;">
+        <div style="font-size:12.5px; color:var(--text-main);"><strong style="color:var(--gold);">Known for:</strong> <span id="dNote"></span></div>
         <div style="font-size:12px; color:var(--text-muted);" id="dPlaystyle"></div>
+        <div class="armor-pos-box"><strong>Armor Positioning:</strong> <span id="dArmorPos"></span></div>
         <div class="profile-grid">
           <div class="sw-card sw-str"><strong>Strengths</strong><ul id="dStrengths"></ul></div>
           <div class="sw-card sw-weak"><strong>Weaknesses</strong><ul id="dWeaknesses"></ul></div>
         </div>
-        <div id="dStatBars" style="display:flex; flex-direction:column; gap:5px; margin-top:4px;"></div>
-      </div>
-
-      <!-- 5-Stat Equipment Optimizer -->
-      <div>
-        <div class="drawer-section-title">
-          <span>5-Stat Equipment Optimizer</span>
-          <button class="btn" id="resetStatsBtn" style="padding:3px 9px; font-size:11px;">Reset to Tank Default</button>
-        </div>
-        <div class="optimizer-box">
-          <div class="stat-pills" id="statPillsContainer"></div>
-          <div class="optimizer-meta">
-            <span id="optimizerRuleHint">Multi-select stats to recalculate mathematically optimal 4 slots.</span>
-            <span id="autoloaderRuleHint" style="color:var(--amber);"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 Equipment Slots -->
-      <div>
-        <div class="drawer-section-title">
-          <span>4 Equipment Slots (Post-Aug 2025)</span>
-          <span style="font-size:11px; color:var(--text-muted); font-weight:500;">Click &times; if unavailable on this tank</span>
-        </div>
-        <div class="slot-list" id="dEquipList"></div>
-        <div id="dExcludedStrip" class="excluded-strip hidden"></div>
       </div>
 
       <!-- 9 Commander Skills -->
@@ -904,7 +1048,14 @@
     const EXCLUDED_STORAGE_KEY = "wot_picker_excluded_equipment_v1";
 
     let activeGrinds = loadJSON(STORAGE_KEY, {});
+    const MANUAL_SLOTS_KEY = "wot_picker_manual_slots_v1";
     let excludedEquipmentByTank = loadJSON(EXCLUDED_STORAGE_KEY, {});
+    let manualSlotsByTank = loadJSON(MANUAL_SLOTS_KEY, {}); // { [tankId]: [eqId|null, eqId|null, eqId|null, eqId|null] }
+    let openDropdownSlot = null; // 0..3 when user clicks E1-E4
+    function saveManualSlots() {
+      try { localStorage.setItem(MANUAL_SLOTS_KEY, JSON.stringify(manualSlotsByTank)); }
+      catch { showToast("Could not save slot picks"); }
+    }
     let currentTab = "wwii";
     let keepOnly = false;
     let refFilterMode = "all";
@@ -1697,6 +1848,7 @@
       const tk = TANK_MAP[tankId];
       if (!tk) return;
       activeTankId = tankId;
+      openDropdownSlot = null;
       activeStats = new Set(tk.defaultStats);
 
       document.getElementById("dTier").textContent = tk.mode === "CW" ? tk.era : `Tier ${tk.tier}`;
@@ -1765,42 +1917,210 @@
       return "";
     }
 
+
+    // Normalized equipment effect deltas on the 0-100 tank stat bars
+    const EQ_STAT_DELTAS = {
+      rammer:      { dpm: 8 },
+      stab:        { gunHandling: 14 },
+      gld:         { gunHandling: 8 },
+      vents:       { dpm: 4, speed: 2, armor: 0, camo: 3, vision: 4, gunHandling: 4 },
+      turbo:       { speed: 8 },
+      grousers:    { speed: 6, gunHandling: 2 },
+      hardening:   { armor: 6 },
+      spall:       { armor: 5, speed: -3 },
+      internals:   { armor: 3 },
+      suspension:  { armor: 3, speed: 2 },
+      toolbox:     { armor: 2 },
+      imp_camo:    { camo: 9 },
+      camo_net:    { camo: 14 },
+      exhaust:     { camo: 7 },
+      flash_hider: { camo: 6 },
+      optics:      { vision: 10 },
+      binos:       { vision: 18 },
+      mws:         { vision: 5, armor: 3 },
+      hp_zoom:     { gunHandling: 2 },
+      shell_exch:  { dpm: 2 },
+      cooling:     { dpm: 5 }
+    };
+
+    const ARMOR_POS_OVERRIDES = {
+      ger_sturer: "No armor to angle — stay completely hull-down behind ridges using -15° gun depression. Never trade in the open.",
+      ger_nashorn: "Zero effective armor. Double-bush 350m+ back and pull behind hard cover the second Sixth Sense pings.",
+      ger_borsig: "Paper hull/turret. Use 360° turret to stay angled away from spotted lines behind solid bushes.",
+      ger_wtpz4: "Drive backwards into ridge/corner positions so only the rear turret peeks and you can pull forward out of fire immediately.",
+      ger_wte100: "Unarmored turret eats HE. Hide behind tall buildings during reload; peek only when enemies are looking elsewhere.",
+      ger_e75: "Angle your front hull 25–30° toward incoming fire and wiggle slightly to hide the lower plate and cupola.",
+      ger_e100: "Sidescrape tightly; angle the turret face ~30° between shots so enemy gold bounces off your cheeks.",
+      usa_t95: "Point straight at the main threat (never show sides). Wiggle left/right slightly between reloads to make cupolas harder to hit.",
+      usa_t110e3: "Hide the lower glacis behind low rubble or a slight ridge. Your cupola is armored — point front straight at the enemy.",
+      usa_t110e4: "Poke corners briefly like a heavy, hiding the lower plate and using your turret arc to minimize exposure.",
+      ussr_obj140: "Keep your hull hidden on shallow ridges and rely on your rounded turret; avoid sitting flat against high-pen TDs.",
+      ussr_obj430u: "Angle slightly while advancing and use small ridges to hide the lower plate; your turret bounces almost everything.",
+      ussr_t100lt: "Stay low and moving laterally on crests so your tiny turret profile and sloped hull grab accidental bounces.",
+      se_strv103b: "Keep your front aimed dead-on at threats ≤120mm for auto-ricochets; stay unspotted against >120mm guns (overmatch)."
+    };
+
+    function getArmorPositioning(tank, prof) {
+      if (ARMOR_POS_OVERRIDES[tank.id]) return ARMOR_POS_OVERRIDES[tank.id];
+      if (prof.stats.armor >= 80) return "Angle your hull ~20–30° around corners or go hull-down to hide the lower plate and force ricochets.";
+      if (prof.stats.armor >= 50) return "Use ridgelines and teammates' reload windows — bounce occasional shots off your turret, not your hull.";
+      return "Avoid angling for bounces (too thin). Rely on hard cover, foliage, and terrain crests to stay unhit.";
+    }
+
+    function getSpreads(tank, prof, picked) {
+      const ids = new Set(picked.map(p => p.eq.id));
+      // Fully upgraded AP estimate based on tier & normalized alpha/class
+      const tierMap = { V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, "Era 1": 8, "Era 2": 9, "Era 3": 10 };
+      const tn = tierMap[tank.tier] || 8;
+      const baseDmg = Math.round((tank.cls === "Light" ? 210 : tank.cls === "Medium" ? 310 : tank.cls === "Heavy" ? 410 : 540) * (0.65 + prof.stats.alpha / 145) * (0.72 + tn * 0.032));
+      const apDmgLow = Math.round(baseDmg * 0.75);
+      const apDmgHigh = Math.round(baseDmg * 1.25);
+      const basePen = Math.round((tank.cls === "TD" ? 245 : tank.cls === "Heavy" ? 215 : tank.cls === "Medium" ? 205 : 175) * (0.62 + tn * 0.045));
+      const apPenLow = Math.round(basePen * 0.75);
+      const apPenHigh = Math.round(basePen * 1.25);
+
+      // Vision & Concealment spread (m) with active equipment
+      let vr = Math.round(320 + prof.stats.vision * 1.25);
+      if (ids.has("binos")) vr = Math.round(vr * 1.20);
+      else if (ids.has("optics")) vr = Math.round(vr * 1.10);
+      if (ids.has("vents")) vr = Math.round(vr * 1.02);
+      if (ids.has("mws")) vr = Math.round(vr * 1.05);
+
+      let camoBase = Math.round(8 + prof.stats.camo * 0.30);
+      if (ids.has("camo_net")) camoBase += 10;
+      else if (ids.has("imp_camo")) camoBase += 6;
+      const camoMove = Math.max(4, Math.round(camoBase * (ids.has("exhaust") ? 0.85 : 0.60)));
+      const spotSelfMin = Math.max(50, Math.round(445 * (1 - camoBase / 100)));
+      const spotSelfMax = Math.max(50, Math.round(445 * (1 - camoMove / 100)));
+
+      return {
+        apText: `Dmg: ${apDmgLow}–${apDmgHigh} (avg ${baseDmg}) • Pen: ${apPenLow}–${apPenHigh} mm (avg ${basePen})`,
+        vrCamoText: `VR: ${vr} m • Spotted: ~${spotSelfMin}–${spotSelfMax} m (Camo ${camoMove}–${camoBase}%)`
+      };
+    }
+
+    function computeEquippedDeltas(picked) {
+      const deltas = { dpm: 0, alpha: 0, armor: 0, speed: 0, camo: 0, vision: 0, gunHandling: 0 };
+      for (const item of picked) {
+        const d = EQ_STAT_DELTAS[item.eq.id];
+        if (!d) continue;
+        for (const [k, v] of Object.entries(d)) {
+          deltas[k] = (deltas[k] || 0) + v;
+        }
+      }
+      return deltas;
+    }
+
+    function getFinalFourSlots(tank) {
+      const autoPicks = computeOptimalEquipment(tank, Array.from(activeStats));
+      const manual = manualSlotsByTank[tank.id] || [null, null, null, null];
+      const final = [];
+      for (let i = 0; i < 4; i++) {
+        if (manual[i]) {
+          const eq = EQUIPMENT_DB.find(x => x.id === manual[i]);
+          if (eq) {
+            final.push({ eq, isManual: true, reason: "Manually selected for this slot." });
+            continue;
+          }
+        }
+        if (autoPicks[i]) {
+          final.push({ ...autoPicks[i], isManual: false });
+        }
+      }
+      return final;
+    }
+
     function renderDrawerOptimizer() {
       const tk = TANK_MAP[activeTankId];
       if (!tk) return;
+      const prof = getTankProfile(tk);
 
       document.getElementById("statPillsContainer").innerHTML = STAT_KEYS.map(st => `
         <button type="button" class="stat-pill ${activeStats.has(st.key) ? "active" : ""}" data-stat="${st.key}">${st.label}</button>
       `).join("") + `
         <button type="button" class="stat-pill stationary-pill ${stationaryMode ? "active" : ""}"
           data-stationary aria-pressed="${stationaryMode}" title="Camouflage Net and Binoculars activate after 3 seconds stopped">
-          Stationary <small>Active after 3s stopped</small>
+          Stationary <small>3s</small>
         </button>
       `;
 
-      const picked = computeOptimalEquipment(tk, Array.from(activeStats));
+      const picked = getFinalFourSlots(tk);
+      const deltas = computeEquippedDeltas(picked);
+
+      // Render stat bars with dashed green (+) or red (-) segments
+      const barDefs = [
+        ["DPM", "dpm"], ["Alpha", "alpha"], ["Armor", "armor"],
+        ["Speed", "speed"], ["Concealment", "camo"], ["View Range", "vision"],
+        ["Gun Handling", "gunHandling"]
+      ];
+      document.getElementById("dStatBars").innerHTML = barDefs.map(([lbl, key]) => {
+        const base = prof.stats[key] || 0;
+        const d = deltas[key] || 0;
+        const finalVal = Math.max(0, Math.min(100, base + d));
+        let segHtml = "";
+        if (d > 0) {
+          segHtml = `<div class="stat-bar-inc" style="left:${base}%; width:${Math.max(0, finalVal - base)}%;"></div>`;
+        } else if (d < 0) {
+          segHtml = `<div class="stat-bar-dec" style="left:${finalVal}%; width:${Math.max(0, base - finalVal)}%;"></div>`;
+        }
+        const deltaText = d > 0 ? ` <span class="delta-pos">+${d}</span>` : d < 0 ? ` <span class="delta-neg">${d}</span>` : "";
+        return `
+          <div class="stat-bar-row">
+            <div class="stat-bar-label">${lbl}</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-base" style="width:${Math.min(base, finalVal)}%;"></div>
+              ${segHtml}
+            </div>
+            <div class="stat-bar-val">${finalVal}${deltaText}</div>
+          </div>
+        `;
+      }).join("");
+
+      const spreads = getSpreads(tk, prof, picked);
+      document.getElementById("dApSpread").textContent = spreads.apText;
+      document.getElementById("dVisionCamoSpread").textContent = spreads.vrCamoText;
+      document.getElementById("dArmorPos").textContent = getArmorPositioning(tk, prof);
+
       const auditInfo = window.__lastEquipAudit;
       const blockedHtml = (auditInfo && auditInfo.tankId === tk.id && auditInfo.blockedAudit.length)
-        ? `<div class="hard-blocked-note"><strong>Why some gear is blocked here:</strong> ${auditInfo.blockedAudit.map(b => `${b.eq.name} (${b.reason})`).join(" • ")}</div>`
+        ? `<div class="hard-blocked-note" style="padding:4px 7px; font-size:10px; margin-top:2px;"><strong>Blocked:</strong> ${auditInfo.blockedAudit.map(b => b.eq.name).join(", ")}</div>`
         : "";
 
-      document.getElementById("dEquipList").innerHTML = blockedHtml + picked.map((item, idx) => `
-        <div class="slot-card">
-          <div class="slot-left">
-            <div class="slot-num">E${idx + 1}</div>
-            <div>
-              <div class="slot-name">${item.eq.name}${getEquipmentContextBadge(item.eq)}</div>
-              <div class="slot-effect">${item.eq.effect}</div>${item.reason ? `<div class="eq-reason">${item.reason}</div>` : ""}
+      const eligibleOptions = EQUIPMENT_DB.filter(eq => {
+        if (tk.autoloader && eq.noAutoloader) return false;
+        if (eq.noOpenTop && prof.openTop) return false;
+        if (eq.noCasemate && prof.casemate) return false;
+        if (eq.cwOnly && tk.mode !== "CW") return false;
+        return true;
+      });
+
+      document.getElementById("dEquipList").innerHTML = picked.map((item, idx) => {
+        const isDropdownOpen = openDropdownSlot === idx;
+        const selectHtml = isDropdownOpen
+          ? `<select class="slot-select" data-slot-select="${idx}">
+              <option value="__AUTO__">↺ Auto (Optimizer Pick)</option>
+              ${eligibleOptions.map(eq => `<option value="${eq.id}" ${eq.id === item.eq.id ? "selected" : ""}>${eq.name}</option>`).join("")}
+            </select>`
+          : `<div class="slot-name">${item.eq.name}${getEquipmentContextBadge(item.eq)}</div>`;
+        return `
+          <div class="slot-card">
+            <div class="slot-left" style="flex:1; align-items:center;">
+              <button type="button" class="slot-num-btn ${item.isManual ? "is-manual" : ""}" data-toggle-slot="${idx}" title="Click to choose specific equipment for E${idx + 1}">E${idx + 1} ▾</button>
+              <div style="flex:1; min-width:0;">
+                ${selectHtml}
+                <div class="slot-effect" style="font-size:10.5px;">${item.eq.effect}</div>
+              </div>
             </div>
+            <button type="button" class="exclude-btn" style="padding:3px 6px; font-size:10px;" data-exclude-eq="${item.eq.id}" title="Mark unavailable on ${tk.name}">&times;</button>
           </div>
-          <button type="button" class="exclude-btn" data-exclude-eq="${item.eq.id}" title="Exclude this equipment on ${tk.name}">&times; Unavailable</button>
-        </div>
-      `).join("");
+        `;
+      }).join("") + blockedHtml;
+
       const excludedIds = excludedEquipmentByTank[tk.id] || [];
       const stripEl = document.getElementById("dExcludedStrip");
       if (excludedIds.length) {
         stripEl.classList.remove("hidden");
-        stripEl.innerHTML = `<span>Excluded on this tank:</span>` + excludedIds.map(id => {
+        stripEl.innerHTML = `<span>Excluded:</span>` + excludedIds.map(id => {
           const eq = EQUIPMENT_DB.find(x => x.id === id);
           return `<button type="button" class="restore-pill" data-restore-eq="${id}">${eq ? eq.name : id} &#8634;</button>`;
         }).join("");
@@ -1855,6 +2175,13 @@
     }
 
     document.body.addEventListener("click", (e) => {
+      const slotBtn = e.target.closest("[data-toggle-slot]");
+      if (slotBtn && activeTankId) {
+        const idx = Number(slotBtn.dataset.toggleSlot);
+        openDropdownSlot = openDropdownSlot === idx ? null : idx;
+        renderDrawerOptimizer();
+        return;
+      }
       const removeBtn = e.target.closest("[data-remove-grind]");
       if (removeBtn) {
         e.stopPropagation();
@@ -1894,6 +2221,17 @@
       if (card) openDrawer(card.dataset.openTank);
     });
 
+    document.body.addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-slot-select]");
+      if (!sel || !activeTankId) return;
+      const idx = Number(sel.dataset.slotSelect);
+      if (!manualSlotsByTank[activeTankId]) manualSlotsByTank[activeTankId] = [null, null, null, null];
+      manualSlotsByTank[activeTankId][idx] = sel.value === "__AUTO__" ? null : sel.value;
+      saveManualSlots();
+      openDropdownSlot = null;
+      renderDrawerOptimizer();
+      showToast(sel.value === "__AUTO__" ? `E${idx + 1} reset to auto` : `Updated E${idx + 1}`);
+    });
     document.getElementById("drawerClose").addEventListener("click", closeDrawer);
     document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
 
@@ -1918,6 +2256,9 @@
       const tk = TANK_MAP[activeTankId];
       if (!tk) return;
       activeStats = new Set(tk.defaultStats);
+      delete manualSlotsByTank[activeTankId];
+      saveManualSlots();
+      openDropdownSlot = null;
       renderDrawerOptimizer();
     });
 
