@@ -355,6 +355,52 @@
       .container { padding: 12px; }
       .tank-grid, .grind-grid { grid-template-columns: 1fr; }
     }
+
+    .profile-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .profile-grid { grid-template-columns: 1fr; } }
+    .sw-card {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px;
+    }
+    .sw-card strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+    .sw-str strong { color: var(--green); }
+    .sw-weak strong { color: #fca5a5; }
+    .sw-card ul { padding-left: 16px; color: var(--text-muted); }
+    .sw-card li { margin-bottom: 2px; }
+    .stat-bar-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .stat-bar-label { width: 82px; color: var(--text-muted); font-weight: 600; flex-shrink: 0; }
+    .stat-bar-track { flex: 1; height: 7px; background: var(--bg-input); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .stat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--amber), var(--gold)); border-radius: 999px; }
+    .stat-bar-val { width: 26px; text-align: right; color: var(--text-main); font-weight: 700; flex-shrink: 0; }
+    .sorter-bar {
+      background: var(--bg-panel); border: 1px solid var(--border); border-left: 3px solid var(--blue);
+      border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .score-badge {
+      font-size: 11px; font-weight: 800; color: var(--blue);
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px; padding: 2px 8px;
+    }
+    .eq-reason { font-size: 10px; color: var(--blue); margin-top: 3px; }
+    .hard-blocked-note {
+      font-size: 11px; color: var(--amber); margin-top: 6px;
+      background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: var(--radius-sm); padding: 6px 8px;
+    }
+
+
+    .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .map-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .map-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .map-name { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .map-coord { display: inline-block; font-size: 11px; font-weight: 800; color: var(--gold); background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.35); border-radius: 5px; padding: 1px 6px; margin-right: 4px; }
+    .map-role-row { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px; }
+    .map-role-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--blue); margin-bottom: 3px; }
   </style>
 </head>
 <body>
@@ -372,6 +418,7 @@
         <button class="nav-tab active" data-tab="wwii">Tech Trees (WWII)</button>
         <button class="nav-tab" data-tab="cw">Cold War</button>
         <button class="nav-tab" data-tab="recs">Most Fun / Best in Class</button>
+        <button class="nav-tab" data-tab="maps">Maps &amp; Spawns</button>
         <button class="nav-tab" data-tab="ref">Equipment &amp; Skills</button>
         <button class="nav-tab" data-tab="grinds">
           My Active Grinds <span class="badge-count" id="grindsBadge">0</span>
@@ -413,6 +460,21 @@
           <button class="filter-pill" id="keepOnlyBtn">Keep Only</button>
         </div>
       </div>
+      <div class="sorter-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <strong style="color:var(--blue); font-size:12px;">Playstyle Sorter &amp; Tank Ranker:</strong>
+          <select id="playstyleSort" class="select-input">
+            <option value="DEFAULT">Tech Tree Order (by Nation)</option>
+            <option value="STEALTH_ALPHA">Stealthy + Hard-Hitting (High Camo &amp; Alpha)</option>
+            <option value="BUNKER_BRAWLER">Bunker / Frontline Brawler (Armor &amp; Alpha)</option>
+            <option value="DPM_MACHINE">DPM / Rate-of-Fire Monster</option>
+            <option value="FAST_SCOUT">Fast Active Scout (Speed, Camo &amp; Vision)</option>
+            <option value="MOBILE_FLANKER">Mobile Flanker / Assassin (Speed &amp; DPM)</option>
+            <option value="RIDGE_SNIPER">Ridge-Line / Gun Handling Sniper</option>
+          </select>
+        </div>
+        <div id="sorterHint" style="font-size:11px; color:var(--text-muted);">Select a playstyle to rank fully-upgraded tanks mathematically.</div>
+      </div>
       <div id="wwiiContainer"></div>
     </section>
 
@@ -433,6 +495,26 @@
     <!-- TAB 3: MOST FUN / BEST IN CLASS -->
     <section id="tab-recs" class="hidden">
       <div id="recsContainer"></div>
+    </section>
+
+    <!-- TAB: MAPS & SPAWN COORDINATES -->
+    <section id="tab-maps" class="hidden">
+      <div class="controls-bar">
+        <input type="text" id="mapSearch" class="search-input" placeholder="Search map (e.g. Prokhorovka, Himmelsdorf, Malinovka, Abbey)..." />
+        <select id="mapSpawnFilter" class="select-input">
+          <option value="BOTH">Both Spawns</option>
+          <option value="NORTH">North / East Spawn (Spawn 1)</option>
+          <option value="SOUTH">South / West Spawn (Spawn 2)</option>
+        </select>
+        <select id="mapClassFilter" class="select-input">
+          <option value="ALL">All Tank Classes</option>
+          <option value="Heavy">Heavy</option>
+          <option value="Medium">Medium</option>
+          <option value="TD">Tank Destroyer</option>
+          <option value="Light">Light</option>
+        </select>
+      </div>
+      <div id="mapsContainer"></div>
     </section>
 
     <!-- TAB 4: EQUIPMENT & SKILLS REFERENCE -->
@@ -488,7 +570,15 @@
     </div>
 
     <div class="drawer-body">
-      <div id="dNote" style="font-size:13px; color:var(--text-main); background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 12px;"></div>
+      <div class="profile-box">
+        <div style="font-size:13px; color:var(--text-main);"><strong style="color:var(--gold);">Known for:</strong> <span id="dNote"></span></div>
+        <div style="font-size:12px; color:var(--text-muted);" id="dPlaystyle"></div>
+        <div class="profile-grid">
+          <div class="sw-card sw-str"><strong>Strengths</strong><ul id="dStrengths"></ul></div>
+          <div class="sw-card sw-weak"><strong>Weaknesses</strong><ul id="dWeaknesses"></ul></div>
+        </div>
+        <div id="dStatBars" style="display:flex; flex-direction:column; gap:5px; margin-top:4px;"></div>
+      </div>
 
       <!-- 5-Stat Equipment Optimizer -->
       <div>
@@ -561,24 +651,24 @@
 
     const EQUIPMENT_DB = [
       { id: "rammer", name: "Gun Rammer", effect: "Loading time -7.5%", notes: "Not available on autoloaders", weights: { DPM: 3 }, noAutoloader: true },
-      { id: "stab", name: "Gun Stabilizer", effect: "Vehicle movement & turret rotation accuracy +20%", notes: "Unavailable on many casemate TDs / lower tiers", weights: { DPM: 2.5 } },
-      { id: "gld", name: "Gun Laying Drive", effect: "Shell aiming speed +10%", notes: "Fallback gun-handling slot when Stabilizer is unavailable", weights: { DPM: 1 } },
-      { id: "vents", name: "Improved Ventilation", effect: "Crew performance +5%", notes: "Closed-top vehicles", weights: { DPM: 1.5, Speed: 0.5, Armor: 0.5, Concealment: 0.5, ViewRange: 1 } },
-      { id: "turbo", name: "Turbocharger", effect: "Max speed +5%, max horsepower +5%", notes: "Mobility boost", weights: { Speed: 3 } },
-      { id: "grousers", name: "Additional Grousers", effect: "Hull rotation speed +7.5%, all-terrain handling +7.5%", notes: "Mobility & traverse boost", weights: { Speed: 2.5 } },
-      { id: "hardening", name: "Armor Hardening", effect: "Incoming weapon damage -5% (listed as +5% HP in Aug 2025 dev blog)", notes: "Survivability", weights: { Armor: 3 } },
-      { id: "spall", name: "Spall Liner", effect: "Ramming/explosion defense +50%, crew survival +50%, autocannon non-pen dmg -100%, ATGM module dmg -25%", notes: "Heavy armor / anti-HE & ATGM", weights: { Armor: 2.5 } },
-      { id: "internals", name: "Reinforced Internals", effect: "Ammo rack, fuel tank & engine durability +50%", notes: "Merged Engine Protection / Ammo Rack / Fuel Tank", weights: { Armor: 1.5 } },
-      { id: "suspension", name: "Reinforced Suspension", effect: "Track durability +50%, environmental collision dmg -50%", notes: "Survivability / ramming", weights: { Armor: 1.2, Speed: 0.5 } },
-      { id: "toolbox", name: "Toolbox", effect: "Repair time -30%", notes: "Fast track/module recovery", weights: { Armor: 1 } },
+      { id: "stab", name: "Gun Stabilizer", effect: "Vehicle movement & turret rotation accuracy +20%", notes: "Unavailable on many casemate TDs / lower tiers", weights: { DPM: 2.5 }, noCasemate: true },
+      { id: "gld", name: "Gun Laying Drive", effect: "Shell aiming speed +10%", notes: "Strong on slow-aiming/high-alpha guns & casemate TDs", weights: { DPM: 1.5 } },
+      { id: "vents", name: "Improved Ventilation", effect: "Crew performance +5%", notes: "Closed-top vehicles only (unavailable on open-top TDs like St. Emil)", weights: { DPM: 1.5, Speed: 0.5, Armor: 0.5, Concealment: 0.5, ViewRange: 1 }, noOpenTop: true },
+      { id: "turbo", name: "Turbocharger", effect: "Max speed +5%, max horsepower +5%", notes: "Great on slow heavies/casemates & fast flankers", weights: { Speed: 3 } },
+      { id: "grousers", name: "Additional Grousers", effect: "Hull rotation speed +7.5%, all-terrain handling +7.5%", notes: "Helps sluggish casemate TDs & brawlers turn", weights: { Speed: 2.2 } },
+      { id: "hardening", name: "Armor Hardening", effect: "Incoming weapon damage -5% (listed as +5% HP in Aug 2025 dev blog)", notes: "Frontline armor & HP tanks only (poor on paper tanks)", weights: { Armor: 3 }, minArmor: 45 },
+      { id: "spall", name: "Spall Liner", effect: "Ramming/explosion defense +50%, crew survival +50%, autocannon non-pen dmg -100%, ATGM module dmg -25%", notes: "Heavy armor / superheavies only", weights: { Armor: 2.5 }, minArmor: 65 },
+      { id: "internals", name: "Reinforced Internals", effect: "Ammo rack, fuel tank & engine durability +50%", notes: "Tanks with vulnerable modules (e.g. Soviet/Chinese)", weights: { Armor: 1.5 } },
+      { id: "suspension", name: "Reinforced Suspension", effect: "Track durability +50%, environmental collision dmg -50%", notes: "Brawlers & ramming mediums", weights: { Armor: 1.2, Speed: 0.5 }, minArmor: 50 },
+      { id: "toolbox", name: "Toolbox", effect: "Repair time -30%", notes: "Frontline/casemate track recovery", weights: { Armor: 1.2 } },
       { id: "imp_camo", name: "Improved Concealment", effect: "Reduces detectability (always active)", notes: "Does not stack with Camouflage Net", weights: { Concealment: 3 }, group: "camo" },
-      { id: "camo_net", name: "Camouflage Net", effect: "Reduces detectability after 3s stationary", notes: "Does not stack with Improved Concealment", weights: { Concealment: 2.5 }, group: "camo", stationaryOnly: true },
-      { id: "exhaust", name: "Low-Noise Exhaust", effect: "Camouflage penalty while moving -55%", notes: "Replaced Silent Driving skill", weights: { Concealment: 2 } },
-      { id: "flash_hider", name: "Flash Hider", effect: "Camouflage penalty while shooting -35%", notes: "Replaced Muffled Shot skill", weights: { Concealment: 1.5 } },
-      { id: "optics", name: "Coated Optics", effect: "View range +10%", notes: "Does not stack with Binoculars", weights: { ViewRange: 3 }, group: "vision" },
-      { id: "binos", name: "Binoculars", effect: "View range +20% after 3s stationary", notes: "Does not stack with Coated Optics", weights: { ViewRange: 2.5 }, group: "vision", stationaryOnly: true },
+      { id: "camo_net", name: "Camouflage Net", effect: "Reduces detectability after 3s stationary", notes: "Best on bush/ridge sniper TDs that barely move", weights: { Concealment: 2.8 }, group: "camo", stationaryOnly: true },
+      { id: "exhaust", name: "Low-Noise Exhaust", effect: "Camouflage penalty while moving -55%", notes: "Active scouts & mobile flankers ONLY (bad on slow/stationary TDs)", weights: { Concealment: 2.2 }, minSpeed: 42 },
+      { id: "flash_hider", name: "Flash Hider", effect: "Camouflage penalty while shooting -35%", notes: "Great on sniper TDs & bush-firing stealth tanks", weights: { Concealment: 2.1 } },
+      { id: "optics", name: "Coated Optics", effect: "View range +10%", notes: "Does not stack with Binoculars; best on mobile tanks", weights: { ViewRange: 3 }, group: "vision" },
+      { id: "binos", name: "Binoculars", effect: "View range +20% after 3s stationary", notes: "Best on stationary sniper TDs & passive scouts", weights: { ViewRange: 2.8 }, group: "vision", stationaryOnly: true },
       { id: "mws", name: "Missile Warning System", effect: "Incoming ATGM alert, view range +5%, +2s targeted enemy detection", notes: "Cold War Era 2 & Era 3 only", weights: { ViewRange: 2, Armor: 1 }, cwOnly: true },
-      { id: "hp_zoom", name: "High-Power Zoom", effect: "Adds 3rd Sniper Cam zoom level (2x max zoom)", notes: "Lights & TDs only", weights: { ViewRange: 0.5, DPM: 0.25 } },
+      { id: "hp_zoom", name: "High-Power Zoom", effect: "Adds 3rd Sniper Cam zoom level (2x max zoom)", notes: "Lights & TDs only", weights: { ViewRange: 0.6, DPM: 0.3 } },
       { id: "shell_exch", name: "Loaded Shell Exchanger", effect: "Swap non-ATGM ammo freely", notes: "Utility / ammo flexibility", weights: { DPM: 0.5 } },
       { id: "cooling", name: "Cooling Jacket", effect: "Overheat penalty -25%", notes: "Autocannon vehicles that can overheat", weights: { DPM: 0.5 } }
     ];
@@ -822,6 +912,166 @@
     let activeStats = new Set();
     let stationaryMode = false;
 
+
+    /* =========================================================================
+       TANK STATISTICAL PROFILES & PLAYSTYLE AUDIT (Fully Upgraded Assumptions)
+       Stats: 0-100 normalized ratings for math-based equipment & playstyle ranking
+       ========================================================================= */
+    const TANK_OVERRIDES = {
+      ger_sturer: {
+        openTop: true, casemate: true, stationaryPreferred: true,
+        stats: { dpm: 62, alpha: 92, armor: 10, speed: 24, camo: 68, vision: 55, gunHandling: 58 },
+        playstyle: "Sit far back behind ridge lines using your massive -15° gun depression. Peak only to fire, drop straight back into cover, and avoid relocating mid-fight.",
+        strengths: ["Insane -15° gun depression", "Devastating 12.8cm alpha for Tier VII", "Good stationary camo when bush-camping"],
+        weaknesses: ["Open-top (no Vents, eats HE)", "Very slow (~25 km/h) & sluggish", "Paper armor & limited ammo capacity"]
+      },
+      ger_nashorn: {
+        openTop: true, casemate: true, stationaryPreferred: true,
+        stats: { dpm: 80, alpha: 58, armor: 10, speed: 40, camo: 64, vision: 60, gunHandling: 78 },
+        playstyle: "Second-line sniper. Keep enemies outside 350m and let your high-pen, fast-aiming gun melt targets while staying unspotted.",
+        strengths: ["High DPM & Tier-VII-grade penetration", "Accurate, quick-aiming 8.8cm"],
+        weaknesses: ["Open-top (no Vents)", "Zero armor — HE magnet", "Narrow gun arc"]
+      },
+      ger_borsig: {
+        openTop: true, casemate: false, stationaryPreferred: true,
+        stats: { dpm: 76, alpha: 90, armor: 8, speed: 35, camo: 92, vision: 62, gunHandling: 72 },
+        playstyle: "Bush assassin. Use the 360° turret to stay motionless behind foliage (preserving Camo Net/Binos) and punish pushed flanks.",
+        strengths: ["Elite stationary concealment", "Full turret + choice of 12.8cm or 15cm", "Deadly ambush alpha"],
+        weaknesses: ["Open-top (no Vents)", "No armor whatsoever", "Mediocre top speed"]
+      },
+      ger_wtpz4: {
+        openTop: true, casemate: false, stationaryPreferred: true,
+        stats: { dpm: 82, alpha: 88, armor: 10, speed: 38, camo: 86, vision: 68, gunHandling: 80 },
+        playstyle: "Play backwards (rear-mounted turret) around ridges so you can peek, fire, and pull forward to safety fast.",
+        strengths: ["Great camo & laser 12.8cm gun", "Good gun depression over the rear", "Flexible turret"],
+        weaknesses: ["Open-top (no Vents)", "Paper armor", "Average acceleration"]
+      },
+      ger_wte100: {
+        openTop: true, casemate: false, stationaryPreferred: true,
+        stats: { dpm: 96, alpha: 95, armor: 12, speed: 38, camo: 20, vision: 82, gunHandling: 88 },
+        playstyle: "High-risk clip assassin. Stay hidden behind hard cover during the long reload, then pull out to delete an isolated heavy or medium in seconds.",
+        strengths: ["Highest burst clip potential in Tier X", "Laser accuracy & fast intra-clip", "Strong view range"],
+        weaknesses: ["Open-top (no Vents) & zero turret armor", "Terrible base concealment", "Number-one artillery & focus target"]
+      },
+      ger_grille15: {
+        openTop: true, casemate: false, stationaryPreferred: false,
+        stats: { dpm: 74, alpha: 92, armor: 10, speed: 62, camo: 46, vision: 74, gunHandling: 78 },
+        playstyle: "Mobile sniper. Use your great forward speed to take aggressive early sniper perches, fire once, and reposition.",
+        strengths: ["Blazing forward speed for a TD", "Hard-hitting 750 alpha", "Strong accuracy when fully aimed"],
+        weaknesses: ["Open-top (no Vents)", "Poor turret traverse bloom & camo", "Partial turret traverse"]
+      },
+      ger_e75: {
+        stats: { dpm: 68, alpha: 82, armor: 92, speed: 40, camo: 22, vision: 70, gunHandling: 68 },
+        playstyle: "Aggressive frontline bully. Angle your hull ~25–30° to bounce Tier X rounds, trade 530 alpha shots, and bully corridors.",
+        strengths: ["Best-in-tier angled hull & turret armor", "Punchy 530 alpha", "Comfortable mobility for a heavy"],
+        weaknesses: ["Lower plate & cupola weakspots if unangled", "Slightly sluggish traverse vs. lights"]
+      },
+      ger_e100: {
+        stats: { dpm: 64, alpha: 94, armor: 90, speed: 30, camo: 14, vision: 72, gunHandling: 56 },
+        playstyle: "City brawler & sidescraper. Angle the turret face ~30° between shots and force favorable 750-alpha trades.",
+        strengths: ["Massive HP pool & alpha damage", "Incredible side armor when angled"],
+        weaknesses: ["Flat turret face penetrated by gold when aiming", "Slow & large arty target"]
+      },
+      usa_t95: {
+        casemate: true, stationaryPreferred: false,
+        stats: { dpm: 76, alpha: 92, armor: 98, speed: 20, camo: 52, vision: 60, gunHandling: 62 },
+        playstyle: "Relentless frontal anchor. Pick the shortest corridor to the fight, wiggle slightly between shots, and never let enemies get behind you.",
+        strengths: ["Bunker frontal armor", "Scary 750 alpha boomstick", "Huge intimidation factor"],
+        weaknesses: ["Extremely slow (20 km/h)", "Easy to flank alone", "Casemate (no Stabilizer)"]
+      },
+      usa_t110e3: {
+        casemate: true, stationaryPreferred: false,
+        stats: { dpm: 74, alpha: 94, armor: 99, speed: 24, camo: 46, vision: 64, gunHandling: 60 },
+        playstyle: "Hull-down brick wall. Hide the lower plate and hold choke points—your cupola bounces almost everything in the game.",
+        strengths: ["Strongest frontal armor at Tier X", "375mm APCR deletes superheavies", "Non-weakspot cupola"],
+        weaknesses: ["Slow & casemate (no Stabilizer)", "Terrible side/rear armor if flanked"]
+      },
+      usa_t110e4: {
+        stats: { dpm: 78, alpha: 94, armor: 82, speed: 36, camo: 34, vision: 66, gunHandling: 66 },
+        playstyle: "Heavy-tank hybrid. Roll right alongside your heavies, poke corners with your turret, and smash targets with 375 APCR.",
+        strengths: ["Semi-turreted 850 alpha brawler", "375 APCR pen", "Solid hull/mantlet armor"],
+        weaknesses: ["Vulnerable cupola & side armor", "Slow turret rotation"]
+      },
+      ussr_obj140: {
+        stats: { dpm: 92, alpha: 58, armor: 64, speed: 58, camo: 76, vision: 78, gunHandling: 90 },
+        playstyle: "Versatile hovermed. Flex across flanks, keep your gun singing on ridge lines, and out-DPM isolated targets.",
+        strengths: ["Elite DPM & snapshot gun handling", "Strong rounded turret", "Great mobility & camo"],
+        weaknesses: ["Modest 320 alpha", "Prone to ammo-rack/fuel fires if penned"]
+      },
+      ussr_obj430u: {
+        stats: { dpm: 78, alpha: 76, armor: 86, speed: 50, camo: 68, vision: 74, gunHandling: 66 },
+        playstyle: "Pocket heavy. Push medium flanks aggressively using your heavy-grade hull and nearly impenetrable turret.",
+        strengths: ["Heavy-tank armor on a medium chassis", "Hard-hitting 440 alpha", "Good camo for an armored tank"],
+        weaknesses: ["Only -5° gun depression", "Derpier gun handling than Obj. 140"]
+      },
+      ussr_t100lt: {
+        stats: { dpm: 68, alpha: 52, armor: 38, speed: 78, camo: 98, vision: 86, gunHandling: 86 },
+        playstyle: "Pure active & passive scout. Surf ridge lines and bushes to keep the entire enemy team lit while remaining invisible.",
+        strengths: ["Best-in-game moving concealment", "Tiny, low-profile target", "Trollish turret bounces"],
+        weaknesses: ["Low DPM & average view range base", "Limited gun depression"]
+      },
+      se_strv103b: {
+        casemate: true, stationaryPreferred: true,
+        stats: { dpm: 94, alpha: 66, armor: 52, speed: 52, camo: 99, vision: 68, gunHandling: 96 },
+        playstyle: "Invisible siege laser. Use bush lines to stay unspotted while firing every ~5 seconds; relocate fast when a flank collapses.",
+        strengths: ["Highest concealment & DPM combination", "Laser accuracy & shell velocity", "Auto-ricochets <=120mm AP/APCR"],
+        weaknesses: ["Overmatched by >120mm guns", "Siege mode delays reactions", "Casemate (no Stabilizer)"]
+      },
+      cz_tvp: {
+        autoloader: true,
+        stats: { dpm: 88, alpha: 62, armor: 32, speed: 68, camo: 68, vision: 78, gunHandling: 88 },
+        playstyle: "Hit-and-run clipper. Use blistering speed to dump a 4-round clip in ~4.5 seconds, then vanish before they turn around.",
+        strengths: ["Insane intra-clip burst speed", "Great mobility & gun handling", "Short clip reload"],
+        weaknesses: ["No armor", "Low penetration vs. angled superheavies"]
+      },
+      uk_fv4005: {
+        stats: { dpm: 66, alpha: 100, armor: 6, speed: 46, camo: 24, vision: 68, gunHandling: 52 },
+        playstyle: "Ambush ambusher. Wait for enemies to commit to teammates, poke out, drop a 1,750-damage HESH bomb, and hide immediately.",
+        strengths: ["Maximum one-shot fun (1,750 HESH)", "Turreted & decent mobility"],
+        weaknesses: ["Barn-sized turret with 14mm armor", "Terrible camo & slow aim time"]
+      }
+    };
+
+    function getTankProfile(tank) {
+      const baseByClass = {
+        Heavy: { dpm: 70, alpha: 78, armor: 82, speed: 36, camo: 22, vision: 68, gunHandling: 66 },
+        Medium: { dpm: 78, alpha: 62, armor: 52, speed: 56, camo: 64, vision: 76, gunHandling: 78 },
+        TD: { dpm: 78, alpha: 84, armor: 36, speed: 36, camo: 72, vision: 64, gunHandling: 70 },
+        Light: { dpm: 62, alpha: 46, armor: 18, speed: 82, camo: 90, vision: 86, gunHandling: 76 }
+      };
+      const ov = TANK_OVERRIDES[tank.id] || {};
+      const stats = { ...(baseByClass[tank.cls] || baseByClass.Medium), ...(ov.stats || {}) };
+      const lineLower = (tank.line || "").toLowerCase();
+      const casemate = ov.casemate !== undefined ? ov.casemate : (tank.cls === "TD" && (lineLower.includes("casemate") || lineLower.includes("e3") || lineLower.includes("183") || lineLower.includes("268") || lineLower.includes("263") || lineLower.includes("jgpz") || lineLower.includes("foch") || lineLower.includes("103b")));
+      const openTop = ov.openTop !== undefined ? ov.openTop : false;
+      const stationaryPreferred = ov.stationaryPreferred !== undefined ? ov.stationaryPreferred : (tank.cls === "TD" && stats.speed <= 38 && stats.armor < 60);
+
+      const playstyle = ov.playstyle || (
+        tank.cls === "Heavy" ? "Control corridors, angle your armor between shots, and trade efficiently with your team." :
+        tank.cls === "Medium" ? "Flex across flanks, leverage gun handling and view range, and punish isolated targets." :
+        tank.cls === "Light" ? "Spot aggressively early, stay unspotted in key lanes, and assassinate low-HP targets late game." :
+        (stats.armor >= 70 ? "Anchor choke points and support heavies at close-to-mid range." : "Stay hidden behind foliage/ridges and punish enemies with high-pen ambush shots.")
+      );
+      const strengths = ov.strengths || [
+        stats.alpha >= 80 ? "High alpha damage per shot" : stats.dpm >= 78 ? "Strong sustained DPM" : "Balanced firepower",
+        stats.armor >= 75 ? "Reliable frontline armor" : stats.camo >= 70 ? "Strong concealment" : "Solid class mobility"
+      ];
+      const weaknesses = ov.weaknesses || [
+        openTop ? "Open-top (no Vents, vulnerable to HE)" : stats.armor < 35 ? "Thin armor — avoid trading hits" : "Slow to rotate if flanked",
+        casemate ? "Casemate layout (limited gun arc, no Stabilizer)" : "Relies on positioning to minimize exposure"
+      ];
+      return { stats, casemate, openTop, stationaryPreferred, playstyle, strengths, weaknesses };
+    }
+
+    const PLAYSTYLE_SCORERS = {
+      STEALTH_ALPHA: p => (p.stats.camo * 0.45 + p.stats.alpha * 0.45 + p.stats.dpm * 0.10),
+      BUNKER_BRAWLER: p => (p.stats.armor * 0.50 + p.stats.alpha * 0.30 + p.stats.dpm * 0.20),
+      DPM_MACHINE: p => (p.stats.dpm * 0.65 + p.stats.gunHandling * 0.25 + p.stats.vision * 0.10),
+      FAST_SCOUT: p => (p.stats.speed * 0.35 + p.stats.camo * 0.35 + p.stats.vision * 0.30),
+      MOBILE_FLANKER: p => (p.stats.speed * 0.45 + p.stats.dpm * 0.35 + p.stats.gunHandling * 0.20),
+      RIDGE_SNIPER: p => (p.stats.gunHandling * 0.40 + p.stats.dpm * 0.30 + p.stats.camo * 0.20 + p.stats.alpha * 0.10)
+    };
+
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -856,39 +1106,152 @@
       el._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
+    function auditEquipmentForTank(eq, tank, profile, keys, effStationary) {
+      // Returns { eligible: boolean, reason: string, tier: 'CORE'|'FIT'|'MARGINAL'|'BLOCKED', penalty: number, bonus: number }
+      if (tank.autoloader && eq.noAutoloader) {
+        return { eligible: false, tier: "BLOCKED", reason: "Autoloaders cannot mount Gun Rammer.", penalty: 0, bonus: 0 };
+      }
+      if (eq.noOpenTop && profile.openTop) {
+        return { eligible: false, tier: "BLOCKED", reason: "Open-top hull cannot mount Improved Ventilation.", penalty: 0, bonus: 0 };
+      }
+      if (eq.noCasemate && profile.casemate) {
+        return { eligible: false, tier: "BLOCKED", reason: "Casemate layout lacks a rotating turret for Gun Stabilizer.", penalty: 0, bonus: 0 };
+      }
+      if (eq.cwOnly && tank.mode !== "CW") {
+        return { eligible: false, tier: "BLOCKED", reason: "Missile Warning System is Cold War Era 2–3 only.", penalty: 0, bonus: 0 };
+      }
+
+      let bonus = 0;
+      let penalty = 0;
+      const notes = [];
+
+      if (eq.id === "exhaust") {
+        if (profile.stats.speed < 42 || profile.stationaryPreferred) {
+          penalty += 6.0;
+          notes.push("Low speed / bush-sniper role wastes moving-camo math");
+        } else if (profile.stats.camo >= 70) {
+          bonus += 1.2;
+          notes.push("High base camo multiplies moving-camo reduction");
+        }
+      }
+
+      if (eq.id === "flash_hider") {
+        if (tank.cls === "TD" || profile.stats.camo >= 65) {
+          bonus += 1.5;
+          notes.push("Cuts firing-signature bloom from stealth/TD positions");
+        }
+      }
+
+      if (eq.id === "hardening" || eq.id === "spall" || eq.id === "suspension") {
+        const minA = eq.minArmor || 45;
+        if (profile.stats.armor < minA) {
+          penalty += 5.0;
+          notes.push(`Armor rating (${profile.stats.armor}) is too low to justify % damage/HP scaling`);
+        } else {
+          bonus += 0.6;
+          notes.push(`Armor rating (${profile.stats.armor}) scales well with % protection`);
+        }
+      }
+
+      if (eq.id === "gld") {
+        if (profile.casemate || profile.stats.alpha >= 80) {
+          bonus += 1.2;
+          notes.push("Aim-time relief matters when alpha is high or turret is locked");
+        }
+      }
+
+      if (eq.id === "turbo") {
+        if (profile.stats.speed <= 30 && keys.includes("Speed")) {
+          bonus += 1.0;
+          notes.push("Percentage speed gain rescues slow top-speed ceiling");
+        }
+      }
+
+      if (eq.stationaryOnly) {
+        if (effStationary) {
+          const relevantStat = eq.id === "camo_net" ? "Concealment" : "ViewRange";
+          if (keys.includes(relevantStat) || profile.stationaryPreferred) {
+            bonus += 2.2;
+            notes.push("Stationary 3s activation aligns with hold-position math");
+          }
+        } else {
+          penalty += 4.0;
+          notes.push("Down-ranked while mobile/non-stationary mode is active");
+        }
+      }
+
+      const baseScore = keys.reduce((sum, k) => sum + (eq.weights[k] || 0), 0);
+      const finalScore = baseScore + bonus - penalty;
+      const tier = finalScore >= 3.5 ? "CORE" : finalScore >= 1.5 ? "FIT" : "MARGINAL";
+      const reason = notes.length ? notes.join("; ") : `Weighted stat sum (${baseScore.toFixed(1)}) across selected toggles.`;
+
+      return { eligible: true, tier, reason, penalty, bonus, baseScore, finalScore };
+    }
+
     function computeOptimalEquipment(tank, selectedStatKeys) {
+      const profile = getTankProfile(tank);
       const keys = selectedStatKeys.length ? selectedStatKeys : tank.defaultStats;
       const excluded = new Set(excludedEquipmentByTank[tank.id] || []);
+      const effStationary = stationaryMode || (profile.stationaryPreferred && !selectedStatKeys.includes("Speed"));
 
-      const scored = EQUIPMENT_DB
-        .filter(eq => !(tank.autoloader && eq.noAutoloader))
-        .filter(eq => !(eq.cwOnly && tank.mode !== "CW"))
-        .filter(eq => !excluded.has(eq.id))
-        .map(eq => {
-          let score = 0;
-          for (const k of keys) score += eq.weights[k] || 0;
-          if (eq.stationaryOnly) {
-            if (stationaryMode) {
-              const relevantStat = eq.id === "camo_net" ? "Concealment" : "ViewRange";
-              if (keys.includes(relevantStat)) score += 2;
-            } else {
-              score -= 4;
-            }
-          }
-          const totalWeight = Object.values(eq.weights).reduce((a, b) => a + b, 0);
-          return { eq, score, totalWeight };
-        })
-        .sort((a, b) => (b.score - a.score) || (b.totalWeight - a.totalWeight));
+      const blockedAudit = [];
+      const candidates = [];
+
+      for (const eq of EQUIPMENT_DB) {
+        const audit = auditEquipmentForTank(eq, tank, profile, keys, effStationary);
+        if (!audit.eligible) {
+          blockedAudit.push({ eq, reason: audit.reason });
+          continue;
+        }
+        if (excluded.has(eq.id)) continue;
+        const totalWeight = Object.values(eq.weights).reduce((a, b) => a + b, 0);
+        candidates.push({ eq, score: audit.finalScore, totalWeight, reason: audit.reason, tier: audit.tier, audit });
+      }
+
+      candidates.sort((a, b) => (b.score - a.score) || (b.totalWeight - a.totalWeight));
 
       const picked = [];
       const usedGroups = new Set();
-      for (const item of scored) {
+      for (const item of candidates) {
         if (picked.length === 4) break;
         if (item.eq.group && usedGroups.has(item.eq.group)) continue;
         picked.push(item);
         if (item.eq.group) usedGroups.add(item.eq.group);
       }
+
+      // Attach blocked list to first item or window-scoped cache for drawer readout
+      window.__lastEquipAudit = { tankId: tank.id, blockedAudit, effStationary, keys };
       return picked;
+    }
+
+    function buildSkillAudit(tank, profile) {
+      const preset = SKILL_PRESETS[tank.skillPreset] || SKILL_PRESETS.Heavy;
+      const reasons = {
+        "Born Leader": "Multiplies every other crew skill & reload math by +5%.",
+        "Armor Angling": profile.stats.armor >= 70 ? "High armor profile turns 5% incoming reduction into real bounces." : "Marginal on paper hulls; mostly a filler slot.",
+        "Snap Shot": profile.casemate ? "Lower value on casemate TDs; only helps minor gun-arc shifts." : "Cuts turret-rotation bloom during peek trades.",
+        "Run-n-Gun": profile.stats.speed >= 48 ? "Pays off on fast mediums/lights firing on the move." : "Low value on slow/stationary platforms.",
+        "Track Mechanic": "Keeps tracks up faster so you aren't tracked in the open.",
+        "General Mechanic": "Speeds up simultaneous module repairs after hits.",
+        "Safe Stowage": tank.nation === "USSR" || tank.nation === "China" ? "High value against ammo-rack detonations." : "Situational insurance against rack damage.",
+        "Situational Awareness": "Raises view-range ceiling to spot before being spotted.",
+        "Camouflage Expertise": profile.stats.camo >= 55 ? "Strong camo base turns +7.5% into real spotting buffers." : "Weak on large heavies with poor base camo.",
+        "Green Thumb": tank.cls === "TD" || tank.cls === "Light" ? "Core bush-sniper/scout multiplier." : "Low ROI for frontline heavies.",
+        "Clutch Braking": profile.casemate ? "Helps swing casemate hulls toward flankers." : "Secondary traverse support.",
+        "Off-Road Driving": profile.stats.speed <= 40 ? "Rescues terrain resistance on sluggish hulls." : "Solid mobility support across soft ground.",
+        "Pain Tolerance": profile.openTop ? "Extra crew cushion on exposed hulls." : "Low-priority survivability slot.",
+        "Fire Safety Training": "Reduces engine-fire attrition when hit from rear/sides.",
+        "Radio Jamming": "Shortens spot duration after breaking line of sight.",
+        "Comms Expert": "Extends team spotting/radio reach for scouts.",
+        "Expert Gunner": "Improves module damage & penetration retention at range.",
+        "Rapid Aim": "Helps snap guns onto targets faster.",
+        "ATGM Expert": "Cold War missile handling support."
+      };
+      return preset.map((name, i) => ({
+        slot: `S${i + 1}`,
+        name,
+        why: reasons[name] || "Core post-rework crew utility."
+      }));
     }
 
     function tankCardHTML(tank) {
@@ -933,6 +1296,28 @@
         container.innerHTML = `<div class="empty-state"><h3>No matching tanks</h3><p>Try clearing your search or changing filters.</p></div>`;
         return;
       }
+
+      const sortMode = document.getElementById("playstyleSort") ? document.getElementById("playstyleSort").value : "DEFAULT";
+      const hintEl = document.getElementById("sorterHint");
+      if (sortMode !== "DEFAULT" && PLAYSTYLE_SCORERS[sortMode]) {
+        const scorer = PLAYSTYLE_SCORERS[sortMode];
+        const ranked = filtered.map(tk => ({ tk, score: Math.round(scorer(getTankProfile(tk))) }))
+          .sort((a, b) => b.score - a.score);
+        if (hintEl) hintEl.textContent = `Showing ${ranked.length} tank(s) ranked by playstyle fit score (0–100).`;
+        container.innerHTML = `
+          <div class="nation-section">
+            <div class="nation-header">
+              <div class="nation-title">Ranked by Playstyle Fit</div>
+              <div class="nation-meta">${ranked.length} tank(s)</div>
+            </div>
+            <div class="tank-grid">
+              ${ranked.map(r => tankCardHTML(r.tk).replace('<div class="tank-card-top">', `<div class="tank-card-top"><span class="score-badge">#${ranked.indexOf(r)+1} • ${r.score}</span>`)).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+      if (hintEl) hintEl.textContent = "Select a playstyle to rank fully-upgraded tanks mathematically.";
 
       const byNation = {};
       for (const tk of filtered) {
@@ -1007,6 +1392,197 @@
         const tanks = g.ids.map(id => TANK_MAP[id]).filter(Boolean);
         return `<div class="rec-section"><div class="rec-title">${g.title}</div><div class="tank-grid">${tanks.map(tankCardHTML).join("")}</div></div>`;
       }).join("");
+    }
+
+    const MAPS_DB = [
+      {
+        name: "Prokhorovka", type: "Open Field",
+        spawns: {
+          NORTH: {
+            label: "North Spawn (A–B line)",
+            Heavy: { coords: ["E5", "F5", "G5"], tip: "Work the mid ridge carefully for crossfire; avoid committing blind to the 1-line without light support." },
+            Medium: { coords: ["E6", "F6", "F7"], tip: "Dominate the center ridge (E5–F6) or flex to hill (E0–F0) to catch climbing heavies." },
+            Light: { coords: ["E1", "F1", "F2"], tip: "Active-surf the 1/2-line ridge for early spots; passive-bush in E1/F1 once lanes settle." },
+            TD: { coords: ["B1", "C2", "A2"], tip: "Double-bush the 1/2-line behind your scout and punish anything lit down the tree line." }
+          },
+          SOUTH: {
+            label: "South Spawn (J–K line)",
+            Heavy: { coords: ["F5", "F6", "G5"], tip: "Use the mid ridge for hull-down peeks and keep arty cover behind the railway berm." },
+            Medium: { coords: ["F6", "G7", "F0"], tip: "Contest the hill (F0–G0) or poke mid ridge; keep crossfire on tanks crossing the tracks." },
+            Light: { coords: ["G1", "F1", "F2"], tip: "Run the 1/2-line crest for spot runs or settle into G1 bushes to counter enemy scouts." },
+            TD: { coords: ["H1", "J2", "K1"], tip: "Stay unspotted on the 1/2-line edge and lock down the entire approach corridor." }
+          }
+        }
+      },
+      {
+        name: "Malinovka", type: "Open / Hill",
+        spawns: {
+          NORTH: {
+            label: "West / North Spawn",
+            Heavy: { coords: ["B7", "C7", "D8"], tip: "Climb straight to the windmill hill (A9/B0) with hull-down angles; winning hill generally wins the map." },
+            Medium: { coords: ["B7", "C8", "D6"], tip: "Support the hill climb or play mid-ridge shots into crossing tanks." },
+            Light: { coords: ["E5", "E6", "D5"], tip: "Grab early bush spots overlooking the field and hill approach before retreating." },
+            TD: { coords: ["C3", "D2", "B4"], tip: "Set up in base-edge foliage to punish tanks rushing the field or peeking over the hill." }
+          },
+          SOUTH: {
+            label: "East / South Spawn",
+            Heavy: { coords: ["D9", "C9", "B0"], tip: "Push up to the windmill plateau early; side-scrape/hull-down around the rock cover." },
+            Medium: { coords: ["C8", "E8", "F6"], tip: "Back up the hill heavies or clear the south forest if hill is stalled." },
+            Light: { coords: ["F5", "F4", "E5"], tip: "Use the mid bushes/dip to light the enemy hill climb and crossers." },
+            TD: { coords: ["G5", "H6", "J4"], tip: "Hold the treeline behind the field to farm anyone pushing across open ground." }
+          }
+        }
+      },
+      {
+        name: "Himmelsdorf", type: "Urban / City",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["B8", "C8", "E7"], tip: "Primary brawl is Banana Alley (7/8-line) — side-scrape corners and control the hill base." },
+            Medium: { coords: ["B0", "C0", "D9"], tip: "Contest the castle hill (8/9/0-line) to flank Banana Alley from above." },
+            Light: { coords: ["C9", "D0", "E3"], tip: "Avoid head-on brawls; run the hill or flank through the 1/2-line rails late game." },
+            TD: { coords: ["A3", "B3", "E7"], tip: "Support the 7/8-line corner or hold long sightlines down the 1/2-line train tracks." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["G7", "H7", "E8"], tip: "Hold Banana Alley (7/8-line) with angled armor and push once the hill side is won." },
+            Medium: { coords: ["G0", "H0", "F9"], tip: "Push the castle hill early to get flanking shots onto enemy heavies below." },
+            Light: { coords: ["H0", "G9", "F2"], tip: "Use hill speed to spot the cap circle or loop down the 1/2-line rails behind brawlers." },
+            TD: { coords: ["J3", "K2", "F7"], tip: "Lock down the rails (1/2-line) or anchor the corner behind your heavies on the 7/8-line." }
+          }
+        }
+      },
+      {
+        name: "El Halluf", type: "Canyon / Ridge",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["B2", "C2", "B3"], tip: "All roads lead to the NW brawl (A2–C2); fight hull-down using the rock lips." },
+            Medium: { coords: ["C2", "D3", "E4"], tip: "Support the NW heavy brawl or snipe crossers along the valley ridge." },
+            Light: { coords: ["D5", "E5", "F4"], tip: "Spot the base climb and valley crossings from mid-rock cover." },
+            TD: { coords: ["A4", "B5", "C4"], tip: "Watch the valley floor and NW exit while staying back in cover." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["B2", "C3", "D2"], tip: "Climb safely to the NW corner; hug the inside rock wall to dodge arty and side-scrape." },
+            Medium: { coords: ["D3", "E3", "F5"], tip: "Poke the NW flank or hold the southern ridge overlooking the canyon." },
+            Light: { coords: ["E5", "F6", "E4"], tip: "Spot the enemy heavy approach and keep the valley bottom lit." },
+            TD: { coords: ["G4", "H3", "G2"], tip: "Hold high ground overlooking the NW corner and southern ramp." }
+          }
+        }
+      },
+      {
+        name: "Cliff", type: "Ridge / Corridors",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["D1", "E2", "D4"], tip: "Contest the 1/2-line pocket or push the lighthouse base if you have turret armor." },
+            Medium: { coords: ["E4", "F5", "D7"], tip: "Fight for the center donut/lighthouse (E5/E6) to dictate shots across the whole map." },
+            Light: { coords: ["E5", "E6", "D6"], tip: "Sprint to the central lighthouse ledge early for free spots on both flanks." },
+            TD: { coords: ["B4", "B5", "C2"], tip: "Snipe the lighthouse ridge or cover the 1/2-line exit." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["F1", "G2", "F4"], tip: "Brawl the 1/2-line bend or support the center climb with tough frontal armor." },
+            Medium: { coords: ["F5", "E6", "G7"], tip: "Control the lighthouse ramp or play the 8/9-line flank for mid crossfire." },
+            Light: { coords: ["F5", "E5", "F7"], tip: "Race to the lighthouse rock to light the north approach before dropping back." },
+            TD: { coords: ["H4", "J5", "H2"], tip: "Cover the 1/2-line push and punish tanks peeking the center cliff." }
+          }
+        }
+      },
+      {
+        name: "Abbey", type: "Corridors / Abbey",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["C8", "D8", "C2"], tip: "Commit to the 1/2-line corridor or 8-line river side; avoid getting caught in mid without support." },
+            Medium: { coords: ["D5", "E5", "E6"], tip: "Rush the central Abbey courtyard (E5/F5) early for crossfire into both flanks." },
+            Light: { coords: ["E5", "D6", "E7"], tip: "Grab the Abbey ramp or mid river bushes for early info." },
+            TD: { coords: ["B5", "A3", "B8"], tip: "Cover the Abbey approach from the northern perch or hold the river corridor." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["G8", "F8", "G2"], tip: "Anchor the 1/2-line or 8-line bend and trade corners patiently." },
+            Medium: { coords: ["F5", "E5", "F6"], tip: "Contest the central Abbey (E5/F5) to punish tanks pushing either outer lane." },
+            Light: { coords: ["F5", "F6", "E4"], tip: "Spot the Abbey climb early and rotate to whichever flank collapses." },
+            TD: { coords: ["J5", "K3", "H8"], tip: "Hold long sightlines down the 1/2-line, mid, or 8-line riverbank." }
+          }
+        }
+      },
+      {
+        name: "Karelia", type: "Hills / Valley",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["B8", "C8", "D8"], tip: "Fight the NE corner (A7–C8) hull-down; winning the hill controls base push." },
+            Medium: { coords: ["D6", "E6", "F7"], tip: "Race to the central hill (E6–F7) to grab crossfire on the valley." },
+            Light: { coords: ["E6", "D5", "F6"], tip: "Light the hill rush early, then flex to whichever ridge opens up." },
+            TD: { coords: ["B4", "C3", "B7"], tip: "Cover the valley/NE exit from back-ridge bushes." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["G2", "H2", "H3"], tip: "Brawl the SW canyon corridor or push toward the central hill base." },
+            Medium: { coords: ["F7", "E6", "G6"], tip: "Contest the hill (E6–F7) or support the SW corridor from mid rocks." },
+            Light: { coords: ["F6", "E5", "G5"], tip: "Spot early hill climbers and punish slow heavies crossing open dirt." },
+            TD: { coords: ["H6", "J7", "K5"], tip: "Sit on the south ridge overlooking the hill and valley floor." }
+          }
+        }
+      },
+      {
+        name: "Redshire", type: "Rolling Hills",
+        spawns: {
+          NORTH: {
+            label: "North Spawn",
+            Heavy: { coords: ["D8", "E8", "E9"], tip: "Head to the east castle/brawl (E8–F9) for hull-down rock trades." },
+            Medium: { coords: ["D6", "E5", "D2"], tip: "Play the mid ridge or west Zeppelin hill to catch crossers." },
+            Light: { coords: ["E5", "E4", "D4"], tip: "Spot the mid valley and enemy hill climbers using bush lines." },
+            TD: { coords: ["B4", "B6", "C2"], tip: "Hold the north ridge line overlooking the Zeppelin and castle exits." }
+          },
+          SOUTH: {
+            label: "South Spawn",
+            Heavy: { coords: ["F8", "F9", "G8"], tip: "Push the east heavy brawl (F8–F9) and use rock cover to protect your lower plate." },
+            Medium: { coords: ["F5", "E5", "G2"], tip: "Support the mid ridge or contest the west hill (F2–G2)." },
+            Light: { coords: ["F4", "F5", "E4"], tip: "Work the mid bushes/dip to light castle pushers and snipers." },
+            TD: { coords: ["J5", "J7", "H3"], tip: "Sit on the southern ridge to lock down both the mid valley and castle exit." }
+          }
+        }
+      }
+    ];
+
+    function renderMaps() {
+      const q = document.getElementById("mapSearch").value.trim().toLowerCase();
+      const sp = document.getElementById("mapSpawnFilter").value;
+      const cl = document.getElementById("mapClassFilter").value;
+      const classes = cl === "ALL" ? ["Heavy", "Medium", "Light", "TD"] : [cl];
+      const spawns = sp === "BOTH" ? ["NORTH", "SOUTH"] : [sp];
+
+      const filtered = MAPS_DB.filter(m => !q || `${m.name} ${m.type}`.toLowerCase().includes(q));
+      const container = document.getElementById("mapsContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state"><h3>No matching maps</h3></div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="map-grid">${filtered.map(m => `
+        <div class="map-card">
+          <div class="map-card-head">
+            <div class="map-name">${m.name}</div>
+            <span class="tier-badge">${m.type}</span>
+          </div>
+          ${spawns.map(sKey => {
+            const s = m.spawns[sKey];
+            return `
+              <div class="map-role-row">
+                <div class="map-role-title">${s.label}</div>
+                ${classes.map(c => {
+                  const r = s[c];
+                  return `<div style="margin-top:4px;"><strong>${c}:</strong> ${r.coords.map(coord => `<span class="map-coord">${coord}</span>`).join("")}<span style="color:var(--text-muted);"> ${r.tip}</span></div>`;
+                }).join("")}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `).join("")}</div>`;
     }
 
     function renderReference() {
@@ -1132,17 +1708,34 @@
       document.getElementById("dName").textContent = tk.name;
       document.getElementById("dSubtitle").textContent = `${tk.nation} • ${tk.cls} • ${tk.line}`;
       document.getElementById("dNote").textContent = tk.note;
+      const prof = getTankProfile(tk);
+      document.getElementById("dPlaystyle").textContent = "How to play: " + prof.playstyle;
+      document.getElementById("dStrengths").innerHTML = prof.strengths.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("dWeaknesses").innerHTML = prof.weaknesses.map(x => `<li>${x}</li>`).join("");
+      const barDefs = [
+        ["DPM", prof.stats.dpm], ["Alpha", prof.stats.alpha], ["Armor", prof.stats.armor],
+        ["Speed", prof.stats.speed], ["Concealment", prof.stats.camo], ["View Range", prof.stats.vision],
+        ["Gun Handling", prof.stats.gunHandling]
+      ];
+      document.getElementById("dStatBars").innerHTML = barDefs.map(([lbl, val]) => `
+        <div class="stat-bar-row">
+          <div class="stat-bar-label">${lbl}</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${val}%"></div></div>
+          <div class="stat-bar-val">${val}</div>
+        </div>
+      `).join("");
       document.getElementById("autoloaderRuleHint").textContent = tk.autoloader
         ? "Autoloader rule: Gun Rammer excluded automatically."
         : "Exclusivity rules active (no Optics+Binos or Imp.Camo+Net).";
 
       renderDrawerOptimizer();
 
-      const skills = SKILL_PRESETS[tk.skillPreset] || SKILL_PRESETS.Heavy;
-      document.getElementById("dSkillsList").innerHTML = skills.map((s, idx) => `
+      const auditedSkills = buildSkillAudit(tk, prof);
+      document.getElementById("dSkillsList").innerHTML = auditedSkills.map(sk => `
         <div class="skill-card">
-          <div class="skill-num">S${idx + 1}</div>
-          <div class="skill-name">${s}</div>
+          <div class="skill-num">${sk.slot}</div>
+          <div class="skill-name">${sk.name}</div>
+          <div class="slot-effect" style="margin-top:3px;">${sk.why}</div>
         </div>
       `).join("");
 
@@ -1186,19 +1779,23 @@
       `;
 
       const picked = computeOptimalEquipment(tk, Array.from(activeStats));
-      document.getElementById("dEquipList").innerHTML = picked.map((item, idx) => `
+      document.getElementById("dEquipList").innerHTML = blockedHtml + picked.map((item, idx) => `
         <div class="slot-card">
           <div class="slot-left">
             <div class="slot-num">E${idx + 1}</div>
             <div>
               <div class="slot-name">${item.eq.name}${getEquipmentContextBadge(item.eq)}</div>
-              <div class="slot-effect">${item.eq.effect}</div>
+              <div class="slot-effect">${item.eq.effect}</div>${item.reason ? `<div class="eq-reason">${item.reason}</div>` : ""}
             </div>
           </div>
           <button type="button" class="exclude-btn" data-exclude-eq="${item.eq.id}" title="Exclude this equipment on ${tk.name}">&times; Unavailable</button>
         </div>
       `).join("");
 
+      const auditInfo = window.__lastEquipAudit;
+      const blockedHtml = (auditInfo && auditInfo.tankId === tk.id && auditInfo.blockedAudit.length)
+        ? `<div class="hard-blocked-note"><strong>Why some gear is blocked here:</strong> ${auditInfo.blockedAudit.map(b => `${b.eq.name} (${b.reason})`).join(" • ")}</div>`
+        : "";
       const excludedIds = excludedEquipmentByTank[tk.id] || [];
       const stripEl = document.getElementById("dExcludedStrip");
       if (excludedIds.length) {
@@ -1218,17 +1815,19 @@
       if (!btn) return;
       currentTab = btn.dataset.tab;
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b === btn));
-      ["wwii", "cw", "recs", "ref", "grinds"].forEach(t => {
+      ["wwii", "cw", "recs", "maps", "ref", "grinds"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== currentTab);
       });
       if (currentTab === "grinds") renderGrinds();
       if (currentTab === "recs") renderRecs();
+      if (currentTab === "maps") renderMaps();
       if (currentTab === "ref") renderReference();
     });
 
     document.getElementById("wwiiSearch").addEventListener("input", renderWWII);
     document.getElementById("nationFilter").addEventListener("change", renderWWII);
     document.getElementById("classFilter").addEventListener("change", renderWWII);
+    document.getElementById("playstyleSort").addEventListener("change", renderWWII);
     document.getElementById("keepOnlyBtn").addEventListener("click", (e) => {
       keepOnly = !keepOnly;
       e.currentTarget.classList.toggle("active", keepOnly);
@@ -1239,6 +1838,9 @@
     document.getElementById("cwAllianceFilter").addEventListener("change", renderCW);
     document.getElementById("grindStatusFilter").addEventListener("change", renderGrinds);
 
+    document.getElementById("mapSearch").addEventListener("input", renderMaps);
+    document.getElementById("mapSpawnFilter").addEventListener("change", renderMaps);
+    document.getElementById("mapClassFilter").addEventListener("change", renderMaps);
     document.getElementById("refSearch").addEventListener("input", renderReference);
     document.getElementById("refAllBtn").addEventListener("click", () => { setRefMode("all"); });
     document.getElementById("refEquipBtn").addEventListener("click", () => { setRefMode("equip"); });
@@ -1397,6 +1999,7 @@
     renderCW();
     renderRecs();
     renderReference();
+    renderMaps();
   </script>
 </body>
 </html>
