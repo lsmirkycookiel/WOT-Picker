@@ -654,6 +654,32 @@
       color: var(--blue);
     }
 
+    .stationary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stationary-pill small {
+      font-size: 9px;
+      font-weight: 500;
+      color: inherit;
+      opacity: 0.8;
+    }
+
+    .equipment-context-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-size: 9px;
+      font-weight: 600;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+
     .optimizer-meta {
       display: flex;
       flex-wrap: wrap;
@@ -999,11 +1025,11 @@
       { id: "spall", name: "Spall Liner", effect: "+50% ramming/explosion defense, +50% crew survival", weights: { Armor: 2.5 } },
       { id: "internals", name: "Reinforced Internals", effect: "+50% ammo/engine/fuel durability", weights: { Armor: 1.5 } },
       { id: "imp_camo", name: "Improved Concealment", effect: "Always-on detectability reduction", weights: { Concealment: 3 }, group: "camo" },
-      { id: "camo_net", name: "Camouflage Net", effect: "Stationary detectability reduction after 3s", weights: { Concealment: 2.5 }, group: "camo" },
+      { id: "camo_net", name: "Camouflage Net", effect: "Stationary detectability reduction after 3s", weights: { Concealment: 2.5 }, group: "camo", stationaryOnly: true },
       { id: "exhaust", name: "Low-Noise Exhaust", effect: "-55% moving camo penalty", weights: { Concealment: 2 } },
       { id: "flash_hider", name: "Flash Hider", effect: "-35% firing camo penalty", weights: { Concealment: 1.5 } },
       { id: "optics", name: "Coated Optics", effect: "+10% view range", weights: { ViewRange: 3 }, group: "vision" },
-      { id: "binos", name: "Binoculars", effect: "+20% stationary view range", weights: { ViewRange: 2.5 }, group: "vision" },
+      { id: "binos", name: "Binoculars", effect: "+20% stationary view range", weights: { ViewRange: 2.5 }, group: "vision", stationaryOnly: true },
       { id: "mws", name: "Missile Warning System", effect: "+5% view range, ATGM alert", weights: { ViewRange: 2, Armor: 1 } }
     ];
 
@@ -1263,6 +1289,7 @@
     let keepOnly = false;
     let activeTankId = null;
     let activeStats = new Set();
+    let stationaryMode = false;
 
     function loadGrinds() {
       try {
@@ -1307,6 +1334,14 @@
           let score = 0;
           for (const k of keys) {
             score += eq.weights[k] || 0;
+          }
+          if (eq.stationaryOnly) {
+            if (stationaryMode) {
+              const relevantStat = eq.id === "camo_net" ? "Concealment" : "ViewRange";
+              if (keys.includes(relevantStat)) score += 2;
+            } else {
+              score -= 4;
+            }
           }
           // Subtle tie-breaker for versatility
           const totalWeight = Object.values(eq.weights).reduce((a, b) => a + b, 0);
@@ -1573,18 +1608,33 @@
         <button type="button" class="stat-pill ${activeStats.has(st.key) ? "active" : ""}" data-stat="${st.key}">
           ${st.label}
         </button>
-      `).join("");
+      `).join("") + `
+        <button type="button" class="stat-pill stationary-pill ${stationaryMode ? "active" : ""}"
+          data-stationary aria-pressed="${stationaryMode}" title="Camouflage Net and Binoculars activate after 3 seconds stopped">
+          Stationary <small>Active after 3s stopped</small>
+        </button>
+      `;
 
       const picked = computeOptimalEquipment(tk, Array.from(activeStats));
       document.getElementById("dEquipList").innerHTML = picked.map((item, idx) => `
         <div class="slot-card">
           <div class="slot-num">E${idx + 1}</div>
           <div>
-            <div class="slot-name">${item.eq.name}</div>
+            <div class="slot-name">${item.eq.name}${getEquipmentContextBadge(item.eq)}</div>
             <div class="slot-effect">${item.eq.effect}</div>
           </div>
         </div>
       `).join("");
+    }
+
+    function getEquipmentContextBadge(equipment) {
+      if (equipment.stationaryOnly) {
+        return stationaryMode ? `<span class="equipment-context-badge">Stationary</span>` : "";
+      }
+      if (["imp_camo", "exhaust", "optics"].includes(equipment.id)) {
+        return `<span class="equipment-context-badge">Always-on</span>`;
+      }
+      return "";
     }
 
     /* =========================================================================
@@ -1638,6 +1688,11 @@
     document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
 
     document.getElementById("statPillsContainer").addEventListener("click", (e) => {
+      if (e.target.closest("[data-stationary]")) {
+        stationaryMode = !stationaryMode;
+        renderDrawerOptimizer();
+        return;
+      }
       const pill = e.target.closest("[data-stat]");
       if (!pill) return;
       const key = pill.dataset.stat;
