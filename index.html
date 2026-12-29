@@ -3,1786 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WOT-Picker: Modern Armor Garage &amp; Build Assistant</title>
+  <title>WOT-Picker — Modern Armor Garage & Build Assistant</title>
   <style>
     :root {
-      --bg-base: #0b0d10;
-      --bg-panel: #12161d;
-      --bg-card: #181d26;
-      --bg-card-hover: #202733;
-      --bg-input: #0e1116;
-      --border: #272e3a;
-      --border-light: #364052;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --amber: #f59e0b;
-      --gold: #fbbf24;
-      --green: #10b981;
-      --red: #ef4444;
-      --blue: #38bdf8;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.65);
+      --bg: #0c0f14;
+      --panel: #141922;
+      --panel-2: #1b2230;
+      --border: #2a3446;
+      --text: #e6edf7;
+      --muted: #93a2b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --pill-bg: #1e2738;
     }
-
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
     }
-
-    html, body {
-      background: var(--bg-base);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: inherit;
-      color: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-    }
-
-    /* Header & Navigation */
-    .topbar {
+    header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(18, 22, 29, 0.96);
+      z-index: 20;
+      background: rgba(12, 15, 20, 0.92);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-    }
-
-    .topbar-inner {
-      max-width: 1440px;
-      margin: 0 auto;
+      padding: 12px 18px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
       gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      background: linear-gradient(135deg, var(--amber), #b45309);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 15px;
-      color: #0b0d10;
-      letter-spacing: -0.5px;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .nav-tab {
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
-    }
-
-    .nav-tab:hover {
-      background: var(--bg-card-hover);
-      color: var(--text-main);
-      border-color: var(--border-light);
-    }
-
-    .nav-tab.active {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: var(--amber);
-      color: var(--gold);
-    }
-
-    .badge-count {
-      background: var(--amber);
-      color: #0b0d10;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-      min-width: 20px;
-      text-align: center;
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    .rework-banner {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--amber);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
     }
-
-    .rework-banner strong {
-      color: var(--gold);
-    }
-
-    /* Controls / Filters */
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-      background: var(--bg-panel);
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.02em; }
+    .brand span { color: var(--muted); font-size: 0.82rem; }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn, .btn {
+      background: var(--panel-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-    }
-
-    .search-input, .select-input {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .search-input:focus, .select-input:focus {
-      border-color: var(--amber);
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .filter-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.15s;
-    }
-
-    .filter-pill:hover {
-      border-color: var(--border-light);
-      color: var(--text-main);
-    }
-
-    .filter-pill.active {
-      background: var(--amber);
-      border-color: var(--amber);
-      color: #0b0d10;
-    }
-
-    /* Nation & Line Cards */
-    .nation-section {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .nation-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nation-title {
-      font-size: 16px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .nation-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .line-group {
-      margin-bottom: 14px;
-    }
-
-    .line-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .line-label {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 8px;
-    }
-
-    .tank-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 10px;
-    }
-
-    .tank-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px 12px;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.86rem;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.12s;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      text-align: left;
-      width: 100%;
     }
-
-    .tank-card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-light);
-      transform: translateY(-1px);
-    }
-
-    .tank-card.is-keep {
-      border-left: 3px solid var(--green);
-    }
-
-    .tank-card.is-featured {
-      border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.12);
-    }
-
-    .tank-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .tier-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(251, 191, 36, 0.12);
-      padding: 2px 7px;
-      border-radius: var(--radius-sm);
-    }
-
-    .verdict-badge {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .verdict-keep {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--green);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-
-    .verdict-sell {
-      background: rgba(148, 163, 184, 0.12);
-      color: var(--text-muted);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .verdict-grind {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--blue);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .tank-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .tank-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tag-chip {
-      font-size: 10px;
+    .tab-btn.active {
+      background: var(--accent);
+      color: #071019;
+      border-color: var(--accent);
       font-weight: 600;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
     }
-
-    .tag-autoloader {
-      color: var(--amber);
-      border-color: rgba(245, 158, 11, 0.35);
-      background: rgba(245, 158, 11, 0.08);
-    }
-
-    .tag-in-garage {
-      color: var(--blue);
-      border-color: rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.08);
-    }
-
-    .tank-note {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    /* Section Grid for Recs / Active Grinds */
-    .rec-section {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .rec-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--gold);
-    }
-
-    /* Active Grinds Toolbar & Cards */
-    .grinds-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-    }
-
-    .btn {
-      padding: 8px 13px;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      transition: all 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-light);
-    }
-
-    .btn-primary {
-      background: var(--amber);
-      border-color: var(--amber);
-      color: #0b0d10;
-      font-weight: 700;
-    }
-
-    .btn-primary:hover {
-      background: var(--gold);
-      border-color: var(--gold);
-    }
-
-    .btn-danger {
-      color: var(--red);
-      border-color: rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.08);
-    }
-
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.18);
-    }
-
-    .grind-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .grind-card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--amber);
-    }
-
-    .grind-grid {
+    .btn.small { padding: 4px 8px; font-size: 0.78rem; }
+    .btn.danger { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 12px;
-    }
-
-    .grind-card-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    .empty-state {
-      background: var(--bg-panel);
-      border: 1px dashed var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 40px 20px;
-      text-align: center;
-      color: var(--text-muted);
-    }
-
-    .empty-state h3 {
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    /* Tank Detail Drawer */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      z-index: 60;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-    }
-
-    .drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(560px, 100vw);
-      background: var(--bg-panel);
-      border-left: 1px solid var(--border-light);
-      box-shadow: var(--shadow-drawer);
-      z-index: 70;
-      transform: translateX(100%);
-      transition: transform 0.22s ease-out;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--bg-card);
-    }
-
-    .drawer-close {
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-muted);
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .drawer-close:hover {
-      color: var(--text-main);
-      border-color: var(--border-light);
-    }
-
-    .drawer-body {
-      padding: 18px 20px;
-      overflow-y: auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: 1.25fr 1fr;
       gap: 18px;
     }
-
-    .drawer-section-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
     }
-
-    .optimizer-box {
-      background: var(--bg-card);
+    .card {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
     }
-
-    .stat-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .stat-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-light);
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 700;
-      transition: all 0.15s;
-    }
-
-    .stat-pill:hover {
-      color: var(--text-main);
-      border-color: var(--amber);
-    }
-
-    .stat-pill.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--blue);
-      color: var(--blue);
-    }
-
-    .stationary-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .stationary-pill small {
-      font-size: 9px;
-      font-weight: 500;
-      color: inherit;
-      opacity: 0.8;
-    }
-
-    .equipment-context-badge {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 6px;
-      border: 1px solid var(--border-light);
-      border-radius: 999px;
-      color: var(--text-muted);
-      font-size: 9px;
-      font-weight: 600;
-      vertical-align: 1px;
-      white-space: nowrap;
-    }
-
-    .optimizer-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .slot-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .slot-card {
-      background: var(--bg-card);
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    select, input[type="text"] {
+      background: var(--panel-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      display: flex;
-      align-items: flex-start;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+    .tank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 10px;
     }
-
-    .slot-num {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--amber);
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 2px 7px;
-      flex-shrink: 0;
+    .tank-tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .tank-tile:hover, .tank-tile.selected { border-color: var(--accent); }
+    .tank-top { display: flex; justify-content: space-between; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+    .meta { color: var(--muted); font-size: 0.78rem; margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.keep { color: #86efac; border-color: rgba(34,197,94,0.45); }
+    .badge.stat { color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .pill {
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+    .pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+    .pill sub, .pill small { font-size: 0.66rem; color: var(--muted); }
+    .slot-list { display: flex; flex-direction: column; gap: 8px; }
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .slot-tag {
       min-width: 34px;
       text-align: center;
-    }
-
-    .slot-name {
-      font-size: 13px;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--warn);
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.35);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.8rem;
     }
-
-    .slot-effect {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
+    .excluded-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .skills-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
     }
-
-    .skill-card {
-      background: var(--bg-card);
+    .skill-chip {
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
     }
-
-    .skill-num {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--blue);
-      text-transform: uppercase;
-    }
-
-    .skill-name {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-main);
-      margin-top: 2px;
-    }
-
-    .garage-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .notes-input {
+    .ref-table {
       width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      color: var(--text-main);
-      resize: vertical;
-      min-height: 60px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
     }
-
-    .notes-input:focus {
-      outline: none;
-      border-color: var(--amber);
+    .ref-table th, .ref-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
     }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: var(--bg-card);
-      border: 1px solid var(--amber);
-      color: var(--text-main);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      z-index: 100;
-      opacity: 0;
-      transition: transform 0.22s, opacity 0.22s;
-      pointer-events: none;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    @media (max-width: 640px) {
-      .topbar { padding: 10px 12px; }
-      .container { padding: 12px; }
-      .tank-grid { grid-template-columns: 1fr; }
-      .grind-grid { grid-template-columns: 1fr; }
-    }
+    .hidden { display: none; }
+    .io-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   </style>
 </head>
 <body>
-
-  <!-- Top Navigation Bar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark">WP</div>
-        <div>
-          <div class="brand-title">WOT-Picker: Modern Armor Garage &amp; Build Assistant</div>
-          <div class="brand-sub">Console / Xbox &bull; Post-August 2025 Rework (4 Equipment &bull; 9 Commander Skills)</div>
-        </div>
-      </div>
-      <nav class="nav-tabs" id="navTabs">
-        <button class="nav-tab active" data-tab="wwii">Tech Trees (WWII)</button>
-        <button class="nav-tab" data-tab="cw">Cold War</button>
-        <button class="nav-tab" data-tab="recs">Most Fun / Best in Class</button>
-        <button class="nav-tab" data-tab="grinds">
-          My Active Grinds <span class="badge-count" id="grindsBadge">0</span>
-        </button>
-      </nav>
+  <header>
+    <div class="brand">
+      <h1>WOT-Picker</h1>
+      <span>Modern Armor (Console) • Post-Aug 2025 Optimizer</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="tree">Tech Tree</button>
+      <button class="tab-btn" data-tab="grinds">Active Grinds (<span id="grindCount">0</span>)</button>
+      <button class="tab-btn" data-tab="reference">Equipment & Skills</button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Rework Banner -->
-    <div class="rework-banner">
-      <div><strong>Post-Aug 2025 Rework Active:</strong> 4 Equipment Slots &bull; 9 Commander Skills &bull; <strong>Sixth Sense</strong> &amp; <strong>Enhanced Target Info</strong> are built-in.</div>
-      <div>Click any tank (including in <strong>My Active Grinds</strong>) to open the 5-Stat Equipment Optimizer.</div>
-    </div>
-
-    <!-- TAB 1: WWII TECH TREES -->
-    <section id="tab-wwii">
-      <div class="controls-bar">
-        <input type="text" id="wwiiSearch" class="search-input" placeholder="Search tank, nation, line, or tier (e.g. E 75, T110E3, Object 140)..." />
-        <select id="nationFilter" class="select-input">
-          <option value="ALL">All Nations (9)</option>
-          <option value="USA">USA</option>
-          <option value="Germany">Germany</option>
-          <option value="USSR">USSR</option>
-          <option value="UK">UK</option>
-          <option value="France">France</option>
-          <option value="Sweden">Sweden</option>
-          <option value="Czechoslovakia">Czechoslovakia</option>
-          <option value="Japan">Japan</option>
-          <option value="China">China</option>
-        </select>
-        <select id="classFilter" class="select-input">
+  <main>
+    <section id="tab-tree" class="card">
+      <h2>Console WWII & Cold War Roster</h2>
+      <div class="controls">
+        <select id="nationFilter"><option value="ALL">All Nations</option></select>
+        <select id="classFilter">
           <option value="ALL">All Classes</option>
           <option value="Heavy">Heavy</option>
           <option value="Medium">Medium</option>
-          <option value="TD">Tank Destroyer</option>
           <option value="Light">Light</option>
+          <option value="TD">Tank Destroyer</option>
         </select>
+        <select id="modeFilter">
+          <option value="ALL">WWII & Cold War</option>
+          <option value="WWII">WWII</option>
+          <option value="CW">Cold War</option>
+        </select>
+        <input id="searchInput" type="text" placeholder="Search tank (e.g. E 75, T110E3, 140)..." />
+      </div>
+      <div id="tankGrid" class="tank-grid"></div>
+    </section>
+
+    <section id="tab-grinds" class="card hidden">
+      <h2>My Active Grinds (Click Any Tank to Inspect)</h2>
+      <p class="meta">Saved locally in <code>localStorage</code>. Includes per-tank excluded equipment in JSON backups.</p>
+      <div id="grindsList" class="tank-grid"></div>
+      <div class="io-row">
+        <button class="btn small" id="exportBtn">Export JSON</button>
+        <button class="btn small" id="importBtn">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" />
+      </div>
+    </section>
+
+    <section id="tab-reference" class="card hidden" style="grid-column: 1 / -1;">
+      <h2>Post-Aug 2025 Equipment & Commander Skills Reference</h2>
+      <div class="controls">
+        <input id="refSearch" type="text" placeholder="Filter equipment or skills..." />
+      </div>
+      <h3>Equipment (4 Slots)</h3>
+      <table class="ref-table" id="equipRefTable"></table>
+      <h3 style="margin-top:16px;">Commander Skills (9 Slots • Sixth Sense Built-In)</h3>
+      <table class="ref-table" id="skillRefTable"></table>
+    </section>
+
+    <aside class="card" id="inspector">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <h2 id="inspTitle">Select a Tank</h2>
+          <div id="inspMeta" class="meta"></div>
+        </div>
+        <button class="btn small" id="toggleGrindBtn">Add to Grinds</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="meta">5-Stat Optimizer Weights</div>
+        <div class="pill-row" id="statPills"></div>
         <div class="pill-row">
-          <button class="filter-pill" id="keepOnlyBtn">Keep Only</button>
+          <button class="pill" id="stationaryToggle">
+            <span id="stationaryLabel">Stationary: OFF</span>
+            <small>Active after 3s stopped</small>
+          </button>
         </div>
       </div>
-      <div id="wwiiContainer"></div>
-    </section>
 
-    <!-- TAB 2: COLD WAR -->
-    <section id="tab-cw" class="hidden">
-      <div class="controls-bar">
-        <input type="text" id="cwSearch" class="search-input" placeholder="Search Cold War tanks (Era 1, 2, 3)..." />
-        <select id="cwAllianceFilter" class="select-input">
-          <option value="ALL">All Alliances</option>
-          <option value="Western Alliance">Western Alliance</option>
-          <option value="Eastern Alliance">Eastern Alliance</option>
-          <option value="Independents">Independents</option>
-        </select>
+      <h3>4 Equipment Slots (Post-Aug 2025)</h3>
+      <div id="equipSlots" class="slot-list"></div>
+      <div id="excludedWrap" class="hidden">
+        <div class="meta" style="margin-top:8px;">Excluded on this tank (click to restore):</div>
+        <div id="excludedStrip" class="excluded-strip"></div>
       </div>
-      <div id="cwContainer"></div>
-    </section>
 
-    <!-- TAB 3: MOST FUN / BEST IN CLASS -->
-    <section id="tab-recs" class="hidden">
-      <div id="recsContainer"></div>
-    </section>
-
-    <!-- TAB 4: MY ACTIVE GRINDS -->
-    <section id="tab-grinds" class="hidden">
-      <div class="grinds-toolbar">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <strong style="color:var(--gold);">My Active Grinds</strong>
-          <select id="grindStatusFilter" class="select-input">
-            <option value="ALL">All Statuses</option>
-            <option value="Grinding">Grinding</option>
-            <option value="Owned">Owned</option>
-            <option value="Keeping">Keeping</option>
-            <option value="Sold">Sold</option>
-          </select>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <button class="btn btn-primary" id="exportJsonBtn">Export JSON</button>
-          <button class="btn" id="importJsonBtn">Import JSON</button>
-          <input type="file" id="importFileInput" accept=".json" class="hidden" />
-        </div>
-      </div>
-      <div id="grindsContainer"></div>
-    </section>
+      <h3 style="margin-top:14px;">9 Commander Skills (Sixth Sense & Enhanced Target Info Built-In)</h3>
+      <div id="skillSlots" class="skills-grid"></div>
+    </aside>
   </main>
 
-  <!-- Tank Detail Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer" id="tankDrawer" aria-hidden="true">
-    <div class="drawer-header">
-      <div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;">
-          <span class="tier-badge" id="dTier">Tier X</span>
-          <span class="verdict-badge verdict-keep" id="dVerdict">KEEP</span>
-          <span class="tag-chip tag-autoloader hidden" id="dAutoloader">AUTOLOADER</span>
-        </div>
-        <h2 id="dName" style="font-size:20px; font-weight:800; line-height:1.2;">Tank Name</h2>
-        <div id="dSubtitle" style="font-size:12px; color:var(--text-muted); margin-top:3px;">Nation &bull; Class &bull; Line</div>
-      </div>
-      <button class="drawer-close" id="drawerClose" title="Close">&times;</button>
-    </div>
-
-    <div class="drawer-body">
-      <div id="dNote" style="font-size:13px; color:var(--text-main); background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 12px;"></div>
-
-      <!-- 5-Stat Equipment Optimizer -->
-      <div>
-        <div class="drawer-section-title">
-          <span>5-Stat Equipment Optimizer</span>
-          <button class="btn" id="resetStatsBtn" style="padding:3px 9px; font-size:11px;">Reset to Tank Default</button>
-        </div>
-        <div class="optimizer-box">
-          <div class="stat-pills" id="statPillsContainer"></div>
-          <div class="optimizer-meta">
-            <span id="optimizerRuleHint">Multi-select stats to recalculate mathematically optimal 4 slots.</span>
-            <span id="autoloaderRuleHint" style="color:var(--amber);"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 Equipment Slots -->
-      <div>
-        <div class="drawer-section-title">
-          <span>4 Equipment Slots (Post-Aug 2025)</span>
-          <span style="font-size:11px; color:var(--text-muted); font-weight:500;">Ranked by statistical score</span>
-        </div>
-        <div class="slot-list" id="dEquipList"></div>
-      </div>
-
-      <!-- 9 Commander Skills -->
-      <div>
-        <div class="drawer-section-title">
-          <span>9 Commander Skills (Sixth Sense &amp; Enhanced Target Info Built-In)</span>
-        </div>
-        <div class="skills-grid" id="dSkillsList"></div>
-      </div>
-
-      <!-- Garage / Active Grind Controls -->
-      <div>
-        <div class="drawer-section-title">
-          <span>Active Grinds &amp; Garage Tracker</span>
-        </div>
-        <div class="garage-box">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-            <label for="dGrindStatus" style="font-size:12px; color:var(--text-muted); font-weight:600;">Status</label>
-            <select id="dGrindStatus" class="select-input" style="min-width:150px;">
-              <option value="Grinding">Grinding</option>
-              <option value="Owned">Owned</option>
-              <option value="Keeping">Keeping</option>
-              <option value="Sold">Sold</option>
-            </select>
-          </div>
-          <textarea id="dGrindNotes" class="notes-input" placeholder="Personal notes (e.g. '2-marking this', 'Need 80k XP to top gun')..."></textarea>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-primary" id="saveGrindBtn">Add / Update Active Grinds</button>
-            <button class="btn btn-danger hidden" id="removeGrindBtn">Remove from Grinds</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Toast -->
-  <div class="toast" id="toast">Saved</div>
-
   <script>
-    /* =========================================================================
-       1. EQUIPMENT DATA & STATISTICAL WEIGHTS (Post-Aug 2025 Rework)
-       ========================================================================= */
-    const STAT_KEYS = [
-      { key: "DPM", label: "DPM" },
-      { key: "Speed", label: "Speed" },
-      { key: "Armor", label: "Armor" },
-      { key: "Concealment", label: "Concealment" },
-      { key: "ViewRange", label: "View Range" }
-    ];
-
-    const EQUIPMENT_DB = [
-      { id: "rammer", name: "Gun Rammer", effect: "-7.5% loading time (excluded on autoloaders)", weights: { DPM: 3 }, noAutoloader: true },
-      { id: "stab", name: "Gun Stabilizer", effect: "+20% movement & turret accuracy", weights: { DPM: 2.5 } },
-      { id: "vents", name: "Improved Ventilation", effect: "+5% crew performance", weights: { DPM: 1.5, Speed: 0.5, Armor: 0.5, Concealment: 0.5, ViewRange: 1 } },
-      { id: "gld", name: "Gun Laying Drive", effect: "+10% aiming speed", weights: { DPM: 1 } },
-      { id: "turbo", name: "Turbocharger", effect: "+5% max speed, +5% engine HP", weights: { Speed: 3 } },
-      { id: "grousers", name: "Additional Grousers", effect: "+7.5% hull rotation & terrain handling", weights: { Speed: 2.5 } },
-      { id: "hardening", name: "Armor Hardening", effect: "-5% incoming weapon damage", weights: { Armor: 3 } },
-      { id: "spall", name: "Spall Liner", effect: "+50% ramming/explosion defense, +50% crew survival", weights: { Armor: 2.5 } },
-      { id: "internals", name: "Reinforced Internals", effect: "+50% ammo/engine/fuel durability", weights: { Armor: 1.5 } },
-      { id: "imp_camo", name: "Improved Concealment", effect: "Always-on detectability reduction", weights: { Concealment: 3 }, group: "camo" },
-      { id: "camo_net", name: "Camouflage Net", effect: "Stationary detectability reduction after 3s", weights: { Concealment: 2.5 }, group: "camo", stationaryOnly: true },
-      { id: "exhaust", name: "Low-Noise Exhaust", effect: "-55% moving camo penalty", weights: { Concealment: 2 } },
-      { id: "flash_hider", name: "Flash Hider", effect: "-35% firing camo penalty", weights: { Concealment: 1.5 } },
-      { id: "optics", name: "Coated Optics", effect: "+10% view range", weights: { ViewRange: 3 }, group: "vision" },
-      { id: "binos", name: "Binoculars", effect: "+20% stationary view range", weights: { ViewRange: 2.5 }, group: "vision", stationaryOnly: true },
-      { id: "mws", name: "Missile Warning System", effect: "+5% view range, ATGM alert", weights: { ViewRange: 2, Armor: 1 } }
-    ];
-
-    /* =========================================================================
-       2. COMMANDER SKILL PRESETS (9 Slots - Sixth Sense & Enhanced Target Info Built-In)
-       ========================================================================= */
-    const SKILL_PRESETS = {
-      Heavy: ["Born Leader", "Rapid Loading", "Steady Aim", "Snap Shot", "Armor Angling", "Track Mechanic", "General Mechanic", "Safe Stowage", "Situational Awareness"],
-      HeavyAuto: ["Born Leader", "Rapid Loading", "Steady Aim", "Snap Shot", "Run-N-Gun", "Armor Angling", "Track Mechanic", "General Mechanic", "Safe Stowage"],
-      Medium: ["Born Leader", "Rapid Loading", "Steady Aim", "Snap Shot", "Run-N-Gun", "Situational Awareness", "Camouflage Expertise", "Track Mechanic", "General Mechanic"],
-      TD_Bunker: ["Born Leader", "Rapid Loading", "Steady Aim", "Clutch Braking", "Off-Road Driving", "Armor Angling", "Track Mechanic", "General Mechanic", "Safe Stowage"],
-      TD_Sniper: ["Born Leader", "Rapid Loading", "Steady Aim", "Camouflage Expertise", "Muffled Shot", "Green Thumb", "Situational Awareness", "Off-Road Driving", "General Mechanic"],
-      Light: ["Born Leader", "Camouflage Expertise", "Muffled Shot", "Green Thumb", "Situational Awareness", "Steady Aim", "Run-N-Gun", "Off-Road Driving", "Track Mechanic"],
-      CW: ["Born Leader", "Rapid Loading", "Steady Aim", "Snap Shot", "Run-N-Gun", "Situational Awareness", "Armor Angling", "Track Mechanic", "Safe Stowage"]
-    };
-
-    /* =========================================================================
-       3. CONSOLE-SPECIFIC WWII & COLD WAR ROSTER
-       Exclusions enforced: NO Polish TD line, NO Canopener heavy line.
-       ========================================================================= */
-    function t(id, name, nation, tier, cls, line, verdict, note, opts = {}) {
-      const defaultsByClass = {
-        Heavy: ["DPM", "Armor"],
-        Medium: ["DPM", "Speed", "ViewRange"],
-        TD: ["DPM", "Concealment"],
-        Light: ["Speed", "Concealment", "ViewRange"]
-      };
-      return {
-        id,
-        name,
-        nation,
-        tier,
-        cls,
-        line,
-        verdict,
-        note,
-        mode: opts.mode || "WWII",
-        alliance: opts.alliance || "",
-        era: opts.era || "",
-        autoloader: !!opts.autoloader,
-        featured: !!opts.featured,
-        defaultStats: opts.defaultStats || defaultsByClass[cls] || ["DPM", "Armor"],
-        skillPreset: opts.skillPreset || (cls === "TD" ? "TD_Sniper" : cls)
-      };
-    }
-
-    const WWII_TANKS = [
-      // --- USA ---
-      t("usa_t1h", "T1 Heavy", "USA", "V", "Heavy", "T110E5 Line", "Sell", "Solid Tier V heavy with decent frontal hull."),
-      t("usa_m6", "M6", "USA", "VI", "Heavy", "T110E5 Line", "Sell", "Good 90mm gun, outshined by T29."),
-      t("usa_t29", "T29", "USA", "VII", "Heavy", "T110E5 Line", "Keep", "Iconic hull-down king at Tier VII with massive turret armor.", { featured: true }),
-      t("usa_t32", "T32", "USA", "VIII", "Heavy", "T110E5 Line", "Sell", "Great turret, average penetration."),
-      t("usa_m103", "M103", "USA", "IX", "Heavy", "T110E5 Line", "Sell", "Strong gun, softer turret roof."),
-      t("usa_t110e5", "T110E5", "USA", "X", "Heavy", "T110E5 Line", "Keep", "Punchy DPM heavy with reliable gun handling and versatile armor.", { defaultStats: ["DPM", "Armor", "Speed"], featured: true }),
-
-      t("usa_t69", "T69", "USA", "VIII", "Medium", "T57 Heavy Line (Autoloader)", "Sell", "Stepping stone autoloader; low standard pen.", { autoloader: true }),
-      t("usa_t54e1", "T54E1", "USA", "IX", "Medium", "T57 Heavy Line (Autoloader)", "Sell", "Good burst, sluggish chassis.", { autoloader: true }),
-      t("usa_t57", "T57 Heavy", "USA", "X", "Heavy", "T57 Heavy Line (Autoloader)", "Keep", "Devastating 4-round clip with blistering intra-clip and reload.", { autoloader: true, defaultStats: ["DPM", "Armor"], skillPreset: "HeavyAuto", featured: true }),
-
-      t("usa_hellcat", "M18 Hellcat", "USA", "VI", "TD", "T110E4 Line (Turreted)", "Keep", "Classic fast, stealthy turreted TD at Tier VI.", { defaultStats: ["DPM", "Speed", "Concealment"], featured: true }),
-      t("usa_t252", "T25/2", "USA", "VII", "TD", "T110E4 Line (Turreted)", "Sell", "Plays like a slower medium."),
-      t("usa_t28p", "T28 Prototype", "USA", "VIII", "TD", "T110E4 Line (Turreted)", "Sell", "Hard-hitting gun, very slow."),
-      t("usa_t30", "T30", "USA", "IX", "TD", "T110E4 Line (Turreted)", "Keep", "Plays like a T29 with a 155mm boomstick.", { defaultStats: ["DPM", "Armor"], skillPreset: "TD_Bunker", featured: true }),
-      t("usa_t110e4", "T110E4", "USA", "X", "TD", "T110E4 Line (Turreted)", "Keep", "One of the strongest Tier X brawling TDs with 375 APCR and a turret.", { defaultStats: ["DPM", "Armor"], skillPreset: "TD_Bunker", featured: true }),
-
-      t("usa_jackson", "M36 Jackson", "USA", "VI", "TD", "T110E3 Line (Casemate)", "Sell", "Solid mobile TD, easily replaced higher up the line.", { defaultStats: ["DPM", "Concealment"] }),
-      t("usa_t25at", "T25 AT", "USA", "VII", "TD", "T110E3 Line (Casemate)", "Sell", "Decent speed and punchy gun, outshined by T95/E3.", { defaultStats: ["DPM", "Speed"] }),
-      t("usa_t28", "T28", "USA", "VIII", "TD", "T110E3 Line (Casemate)", "Sell", "Strong DPM, slow, T95 does the bunker job better.", { defaultStats: ["DPM", "Armor"], skillPreset: "TD_Bunker" }),
-      t("usa_t95", "T95", "USA", "IX", "TD", "T110E3 Line (Casemate)", "Keep", "The legendary 'Doom Turtle'—tier-for-tier bunker armor and presence.", { defaultStats: ["DPM", "Armor", "Speed"], skillPreset: "TD_Bunker", featured: true }),
-      t("usa_t110e3", "T110E3", "USA", "X", "TD", "T110E3 Line (Casemate)", "Keep", "Strongest frontal armor in class with a non-weakspot cupola and 375 pen APCR.", { defaultStats: ["DPM", "Armor"], skillPreset: "TD_Bunker", featured: true }),
-
-      t("usa_e8", "M4A3E8", "USA", "VI", "Medium", "M48A1 Patton Line", "Sell", "Fun flanker, superseded by higher tiers."),
-      t("usa_t20", "T20", "USA", "VII", "Medium", "M48A1 Patton Line", "Sell", "Quick peek-a-boom medium."),
-      t("usa_pershing", "M26 Pershing", "USA", "VIII", "Medium", "M48A1 Patton Line", "Sell", "Balanced Tier VIII ridge fighter."),
-      t("usa_m46", "M46 Patton", "USA", "IX", "Medium", "M48A1 Patton Line", "Sell", "Great gun handling, soft armor."),
-      t("usa_m48", "M48A1 Patton", "USA", "X", "Medium", "M48A1 Patton Line", "Keep", "Laser gun handling, strong turret, elite view range.", { defaultStats: ["DPM", "ViewRange", "Armor"], featured: true }),
-
-      t("usa_chaffee", "M24 Chaffee", "USA", "V", "Light", "XM551 Sheridan Line", "Sell", "Snappy starter scout."),
-      t("usa_t37", "T37", "USA", "VI", "Light", "XM551 Sheridan Line", "Sell", "Agile mid-tier light."),
-      t("usa_t71", "T71", "USA", "VII", "Light", "XM551 Sheridan Line", "Sell", "Zippy Tier VII scout."),
-      t("usa_bulldog", "M41 Walker Bulldog", "USA", "VIII", "Light", "XM551 Sheridan Line", "Sell", "Classic mobile light."),
-      t("usa_t49", "T49", "USA", "IX", "Light", "XM551 Sheridan Line", "Keep", "Hilarious 152mm derp light with great ambush fun.", { defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-      t("usa_sheridan", "XM551 Sheridan", "USA", "X", "Light", "XM551 Sheridan Line", "Keep", "Top-tier US light with great view range and gun flexibility.", { defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-
-      // --- GERMANY ---
-      t("ger_tiger1", "Tiger I", "Germany", "VII", "Heavy", "E 100 Line", "Sell", "Great DPM gun, boxy armor."),
-      t("ger_tiger2", "Tiger II", "Germany", "VIII", "Heavy", "E 100 Line", "Sell", "Solid sniper/support heavy."),
-      t("ger_e75", "E 75", "Germany", "IX", "Heavy", "E 100 Line", "Keep", "One of the BEST Tier IX tanks in the game—elite armor, alpha, and bullying power.", { defaultStats: ["DPM", "Armor"], featured: true }),
-      t("ger_e100", "E 100", "Germany", "X", "Heavy", "E 100 Line", "Keep", "Iconic brawling superheavy with punishing 15cm alpha.", { defaultStats: ["DPM", "Armor"], featured: true }),
-
-      t("ger_vk100", "VK 100.01 (P)", "Germany", "VIII", "Heavy", "Maus Line", "Sell", "Strong Tier VIII armor block."),
-      t("ger_mauschen", "Mäuschen", "Germany", "IX", "Heavy", "Maus Line", "Sell", "Slow grind toward Maus."),
-      t("ger_maus", "Maus", "Germany", "X", "Heavy", "Maus Line", "Keep", "Ultimate HP & angling fortress.", { defaultStats: ["Armor", "DPM"], featured: true }),
-
-      t("ger_vk45a", "VK 45.02 (P) Ausf. A", "Germany", "VIII", "Heavy", "Pz.Kpfw. VII Line", "Sell", "Heavium playstyle, mediocre armor."),
-      t("ger_vk45b", "VK 45.02 (P) Ausf. B", "Germany", "IX", "Heavy", "Pz.Kpfw. VII Line", "Sell", "Great frontal plate, rear turret."),
-      t("ger_pzkpfw7", "Pz.Kpfw. VII", "Germany", "X", "Heavy", "Pz.Kpfw. VII Line", "Sell", "Niche rear-turret heavy."),
-
-      t("ger_nashorn", "Nashorn", "Germany", "VI", "TD", "WT auf E 100 Line", "Sell", "Accurate glass cannon."),
-      t("ger_sturer", "Sturer Emil", "Germany", "VII", "TD", "WT auf E 100 Line", "Sell", "Great gun depression, very slow."),
-      t("ger_borsig", "Rhm.-Borsig Waffenträger", "Germany", "VIII", "TD", "WT auf E 100 Line", "Keep", "Stealthy Tier VIII turret TD with devastating 12.8cm/15cm choices.", { defaultStats: ["DPM", "Concealment"], featured: true }),
-      t("ger_wtpz4", "Waffenträger auf Pz. IV", "Germany", "IX", "TD", "WT auf E 100 Line", "Keep", "Fantastic Tier IX sniper TD with great camo and punchy guns.", { defaultStats: ["DPM", "Concealment"], featured: true }),
-      t("ger_wte100", "Waffenträger auf E 100", "Germany", "X", "TD", "WT auf E 100 Line", "Keep", "Console legend! Massive autoloading clip potential that deletes tanks.", { autoloader: true, defaultStats: ["DPM", "Concealment", "ViewRange"], skillPreset: "TD_Sniper", featured: true }),
-      t("ger_grille15", "Grille 15", "Germany", "X", "TD", "Grille 15 Branch", "Sell", "Fast sniper alternative branching from WT auf Pz. IV.", { defaultStats: ["DPM", "Speed", "Concealment"] }),
-
-      t("ger_jp", "Jagdpanther", "Germany", "VII", "TD", "JgPz E 100 Line", "Sell", "Classic balanced Tier VII TD."),
-      t("ger_jp2", "Jagdpanther II", "Germany", "VIII", "TD", "JgPz E 100 Line", "Sell", "Good speed and superstructure."),
-      t("ger_jt", "Jagdtiger", "Germany", "IX", "TD", "JgPz E 100 Line", "Sell", "High DPM, large lower plate."),
-      t("ger_jgpze100", "Jagdpanzer E 100", "Germany", "X", "TD", "JgPz E 100 Line", "Keep", "1050 alpha & 420 HEAT pen—pure intimidation factor.", { defaultStats: ["DPM", "Armor"], skillPreset: "TD_Bunker", featured: true }),
-
-      t("ger_panther", "Panther", "Germany", "VII", "Medium", "E 50 Ausf. M Line", "Sell", "Long-range needle gun."),
-      t("ger_panther2", "Panther II", "Germany", "VIII", "Medium", "E 50 Ausf. M Line", "Sell", "Solid sniper medium."),
-      t("ger_e50", "E 50", "Germany", "IX", "Medium", "E 50 Ausf. M Line", "Keep", "Heavy-medium ramming monster with laser gun handling.", { defaultStats: ["DPM", "Speed", "Armor"], featured: true }),
-      t("ger_e50m", "E 50 Ausf. M", "Germany", "X", "Medium", "E 50 Ausf. M Line", "Keep", "Top-tier armored sniper/brawler medium with great mobility.", { defaultStats: ["DPM", "Speed", "Armor"], featured: true }),
-
-      t("ger_indien", "Indien-Panzer", "Germany", "VIII", "Medium", "Leopard 1 Line", "Sell", "Stepping stone sniper."),
-      t("ger_leopta", "Leopard PT A", "Germany", "IX", "Medium", "Leopard 1 Line", "Sell", "Fast sniper, overshadowed by Leopard 1."),
-      t("ger_leo1", "Leopard 1", "Germany", "X", "Medium", "Leopard 1 Line", "Keep", "Best sniper medium gun in the game with elite speed.", { defaultStats: ["DPM", "Speed", "Concealment"], featured: true }),
-
-      t("ger_spic", "Spähpanzer SP I C", "Germany", "VII", "Light", "Rheinmetall Pzw. Line", "Sell", "Compact scout."),
-      t("ger_hwk12", "HWK 12", "Germany", "VIII", "Light", "Rheinmetall Pzw. Line", "Sell", "Good camo and view range."),
-      t("ger_ru251", "Spähpanzer Ru 251", "Germany", "IX", "Light", "Rheinmetall Pzw. Line", "Keep", "Blazing fast Tier IX flanker and scout.", { defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-      t("ger_rhmpzw", "Rheinmetall Panzerwagen", "Germany", "X", "Light", "Rheinmetall Pzw. Line", "Keep", "Top German light with blistering speed, great view range, and snappy gun.", { defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-
-      // --- USSR ---
-      t("ussr_is", "IS", "USSR", "VII", "Heavy", "IS-7 Line", "Sell", "Punchy alpha starter heavy."),
-      t("ussr_is3", "IS-3", "USSR", "VIII", "Heavy", "IS-7 Line", "Keep", "Classic Tier VIII brawler with iconic pike nose and BL-9 gun.", { defaultStats: ["DPM", "Armor"], featured: true }),
-      t("ussr_t10", "T-10", "USSR", "IX", "Heavy", "IS-7 Line", "Sell", "Fast heavium, strong turret."),
-      t("ussr_is7", "IS-7", "USSR", "X", "Heavy", "IS-7 Line", "Keep", "Timeless armored assault heavy with great speed and impenetrable turret.", { defaultStats: ["DPM", "Armor", "Speed"], featured: true }),
-
-      t("ussr_kv3", "KV-3", "USSR", "VII", "Heavy", "IS-4 Line", "Sell", "Thick hull, slow."),
-      t("ussr_kv4", "KV-4", "USSR", "VIII", "Heavy", "IS-4 Line", "Sell", "Side-scraping brick."),
-      t("ussr_sti", "ST-I", "USSR", "IX", "Heavy", "IS-4 Line", "Keep", "Monster Tier IX turret and armor profile.", { defaultStats: ["DPM", "Armor"], featured: true }),
-      t("ussr_is4", "IS-4", "USSR", "X", "Heavy", "IS-4 Line", "Keep", "Tough side-scraping brawler with great HEAT pen.", { defaultStats: ["DPM", "Armor"], featured: true }),
-
-      // All Russian Mediums
-      t("ussr_t44", "T-44", "USSR", "VIII", "Medium", "Object 140 / 430U Hub", "Sell", "Flexible Tier VIII hub medium."),
-      t("ussr_t54", "T-54", "USSR", "IX", "Medium", "Object 140 / T-62A Line", "Keep", "Legendary Tier IX brawler medium with great turret & HEAT.", { defaultStats: ["DPM", "Speed", "Armor"], featured: true }),
-      t("ussr_obj140", "Object 140", "USSR", "X", "Medium", "Object 140 Line", "Keep", "Gold-standard Soviet hovermed with elite DPM & gun handling.", { defaultStats: ["DPM", "Speed", "ViewRange"], featured: true }),
-      t("ussr_t62a", "T-62A", "USSR", "X", "Medium", "T-62A Line", "Keep", "Laser-accurate Russian medium with rock-solid turret.", { defaultStats: ["DPM", "Speed", "ViewRange"], featured: true }),
-      t("ussr_obj430ii", "Object 430 II", "USSR", "IX", "Medium", "Object 430U / K-91 Line", "Sell", "Rear-turret stealthy brawler."),
-      t("ussr_obj430u", "Object 430U", "USSR", "X", "Medium", "Object 430U Line", "Keep", "Heavy-armored assault medium that plays like a fast heavy.", { defaultStats: ["DPM", "Armor", "Speed"], featured: true }),
-      t("ussr_a44", "A-44", "USSR", "VII", "Medium", "K-91 Line", "Sell", "Quirky rear-turret Tier VII."),
-      t("ussr_obj416", "Object 416", "USSR", "VIII", "Medium", "K-91 Line", "Sell", "Crazy camo and 330 HEAT."),
-      t("ussr_k91", "K-91", "USSR", "X", "Medium", "K-91 Line", "Keep", "Best-in-class DPM & shell velocity sniper medium.", { defaultStats: ["DPM", "Concealment", "ViewRange"], featured: true }),
-
-      t("ussr_ltg", "LTG", "USSR", "VII", "Light", "T-100 LT Line", "Sell", "Low-profile stealth scout."),
-      t("ussr_lttb", "LTTB", "USSR", "VIII", "Light", "T-100 LT Line", "Sell", "Fast and nimble."),
-      t("ussr_t54ltwt", "T-54 ltwt.", "USSR", "IX", "Light", "T-100 LT Line", "Keep", "Trollish turret armor on a fast scout chassis.", { defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-      t("ussr_t100lt", "T-100 LT", "USSR", "X", "Light", "T-100 LT Line", "Keep", "Arguably the best pure active/passive scout in Tier X.", { defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-
-      t("ussr_isu152", "ISU-152", "USSR", "VIII", "TD", "Object 268 Line", "Sell", "Big boomstick, softer platform."),
-      t("ussr_obj704", "Object 704", "USSR", "IX", "TD", "Object 268 Line", "Sell", "Good camo and troll armor."),
-      t("ussr_obj268", "Object 268", "USSR", "X", "TD", "Object 268 Line", "Keep", "High alpha, strong DPM, and 395 HEAT pen.", { defaultStats: ["DPM", "Concealment"], featured: true }),
-
-      t("ussr_su101", "SU-101", "USSR", "VIII", "TD", "Object 263 Line", "Sell", "Low gun depression brawler."),
-      t("ussr_su12254", "SU-122-54", "USSR", "IX", "TD", "Object 263 Line", "Sell", "Good DPM, thin armor."),
-      t("ussr_obj263", "Object 263", "USSR", "X", "TD", "Object 263 Line", "Sell", "Fast assault casemate TD."),
-
-      // --- UK (NO Canopener line!) ---
-      t("uk_bp", "Black Prince", "UK", "VII", "Heavy", "FV215b Line", "Sell", "Slow, decent armor when angled."),
-      t("uk_caern", "Caernarvon", "UK", "VIII", "Heavy", "FV215b Line", "Sell", "Strong DPM hull-down heavy."),
-      t("uk_conq", "Conqueror", "UK", "IX", "Heavy", "FV215b Line", "Sell", "Excellent gun handling and turret."),
-      t("uk_fv215b", "FV215b", "UK", "X", "Heavy", "FV215b Line", "Sell", "Amazing gun, rear-mounted turret."),
-
-      t("uk_cromwell", "Cromwell", "UK", "VI", "Medium", "Centurion AX Line", "Keep", "Iconic Tier VI speed demon and flanker.", { defaultStats: ["DPM", "Speed", "ViewRange"], featured: true }),
-      t("uk_comet", "Comet", "UK", "VII", "Medium", "Centurion AX Line", "Sell", "Good ridge fighter."),
-      t("uk_cent1", "Centurion Mk. I", "UK", "VIII", "Medium", "Centurion AX Line", "Sell", "Accurate hull-down medium."),
-      t("uk_cent71", "Centurion Mk. 7/1", "UK", "IX", "Medium", "Centurion AX Line", "Sell", "Punchy L7 gun, HESH memes."),
-      t("uk_centax", "Centurion Action X", "UK", "X", "Medium", "Centurion AX Line", "Keep", "Fast, great gun depression, strong all-arounder.", { defaultStats: ["DPM", "Speed", "ViewRange"], featured: true }),
-
-      t("uk_at7", "AT 7", "UK", "VII", "TD", "FV215b (183) Line", "Sell", "Slow armor wall."),
-      t("uk_at15", "AT 15", "UK", "VIII", "TD", "FV215b (183) Line", "Sell", "Rapid-fire gun, sluggish."),
-      t("uk_tortoise", "Tortoise", "UK", "IX", "TD", "FV215b (183) Line", "Keep", "Insane DPM monster with thick armor.", { defaultStats: ["DPM", "Armor"], skillPreset: "TD_Bunker", featured: true }),
-      t("uk_183", "FV215b (183)", "UK", "X", "TD", "FV215b (183) Line", "Keep", "The 'Deathstar'—1750 alpha HESH potential.", { defaultStats: ["DPM", "Armor"], skillPreset: "TD_Bunker", featured: true }),
-
-      t("uk_challenger", "Challenger", "UK", "VII", "TD", "FV4005 Stage II Line", "Sell", "Mobile turreted TD."),
-      t("uk_charioteer", "Charioteer", "UK", "VIII", "TD", "FV4005 Stage II Line", "Keep", "Fast Tier VIII medium-TD hybrid with awesome gun.", { defaultStats: ["DPM", "Speed", "Concealment"], featured: true }),
-      t("uk_conway", "FV4004 Conway", "UK", "IX", "TD", "FV4005 Stage II Line", "Sell", "Stepping stone to FV4005."),
-      t("uk_fv4005", "FV4005 Stage II", "UK", "X", "TD", "FV4005 Stage II Line", "Keep", "The 'Shitbarn'—ultimate fun one-shot HESH cannon.", { defaultStats: ["DPM", "Concealment", "Speed"], featured: true }),
-
-      // --- FRANCE ---
-      t("fr_50100", "AMX 50 100", "France", "VIII", "Heavy", "AMX 50 B Line", "Sell", "Strong burst, long reload.", { autoloader: true }),
-      t("fr_50120", "AMX 50 120", "France", "IX", "Heavy", "AMX 50 B Line", "Sell", "Fast flanker heavy.", { autoloader: true }),
-      t("fr_50b", "AMX 50 B", "France", "X", "Heavy", "AMX 50 B Line", "Keep", "Fastest autoloading support heavy with killer clip potential.", { autoloader: true, defaultStats: ["DPM", "Speed"], skillPreset: "HeavyAuto", featured: true }),
-
-      t("fr_bc25tap", "Bat.-Châtillon 25 t AP", "France", "IX", "Medium", "BC 25 t Line", "Sell", "Good assassin stepping stone.", { autoloader: true }),
-      t("fr_bc25t", "Bat.-Châtillon 25 t", "France", "X", "Medium", "BC 25 t Line", "Keep", "Iconic stealthy assassin autoloader.", { autoloader: true, defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-
-      t("fr_1375", "AMX 13 75", "France", "VII", "Light", "AMX 13 105 Line", "Sell", "Fun clip light.", { autoloader: true }),
-      t("fr_1390", "AMX 13 90", "France", "IX", "Light", "AMX 13 105 Line", "Keep", "Super fun Tier IX autoloading scout.", { autoloader: true, defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-      t("fr_13105", "AMX 13 105", "France", "X", "Light", "AMX 13 105 Line", "Keep", "Deadly 3-shot assassin scout at Tier X.", { autoloader: true, defaultStats: ["Speed", "Concealment", "ViewRange"], featured: true }),
-
-      t("fr_ac48", "AMX AC 48", "France", "VIII", "TD", "Foch (155) Line", "Sell", "Quick but awkward weakspots."),
-      t("fr_foch", "AMX 50 Foch", "France", "IX", "TD", "Foch (155) Line", "Sell", "Fast armored casemate."),
-      t("fr_foch155", "AMX 50 Foch (155)", "France", "X", "TD", "Foch (155) Line", "Sell", "Massive burst clip with long reload.", { autoloader: true }),
-
-      // --- SWEDEN ---
-      t("se_emil1", "Emil I", "Sweden", "VIII", "Heavy", "Kranvagn Line", "Sell", "Great ridge-line turret.", { autoloader: true }),
-      t("se_emil2", "Emil II", "Sweden", "IX", "Heavy", "Kranvagn Line", "Sell", "Strong hull-down clip heavy.", { autoloader: true }),
-      t("se_kran", "Kranvagn", "Sweden", "X", "Heavy", "Kranvagn Line", "Keep", "Impenetrable hull-down turret with fast clip & 12° depression.", { autoloader: true, defaultStats: ["DPM", "Armor", "Speed"], skillPreset: "HeavyAuto", featured: true }),
-
-      t("se_udes03", "UDES 03", "Sweden", "VIII", "TD", "Strv 103B Line", "Sell", "Insane camo siege TD."),
-      t("se_strv1030", "Strv 103-0", "Sweden", "IX", "TD", "Strv 103B Line", "Sell", "Stealthy siege sniper."),
-      t("se_strv103b", "Strv 103B", "Sweden", "X", "TD", "Strv 103B Line", "Keep", "Highest camo + laser accuracy siege sniper in the game.", { defaultStats: ["DPM", "Concealment", "ViewRange"], featured: true }),
-
-      // --- CZECHOSLOVAKIA ---
-      t("cz_skoda50", "Škoda T 50", "Czechoslovakia", "IX", "Medium", "TVP T 50/51 Line", "Keep", "Blistering intra-clip autoloader at Tier IX.", { autoloader: true, defaultStats: ["DPM", "Speed", "ViewRange"], featured: true }),
-      t("cz_tvp", "TVP T 50/51", "Czechoslovakia", "X", "Medium", "TVP T 50/51 Line", "Keep", "Arguably the most fun fast autoloading medium at Tier X.", { autoloader: true, defaultStats: ["DPM", "Speed", "ViewRange"], featured: true }),
-
-      // --- JAPAN ---
-      t("jp_sta1", "STA-1", "Japan", "VIII", "Medium", "STB-1 Line", "Sell", "Solid ridge sniper."),
-      t("jp_type61", "Type 61", "Japan", "IX", "Medium", "STB-1 Line", "Sell", "Punchy gun, soft hull."),
-      t("jp_stb1", "STB-1", "Japan", "X", "Medium", "STB-1 Line", "Keep", "Elite DPM ridge-line medium with great gun depression.", { defaultStats: ["DPM", "ViewRange", "Armor"], featured: true }),
-
-      t("jp_oho", "O-Ho", "Japan", "VIII", "Heavy", "Type 5 Heavy Line", "Sell", "Huge HP box."),
-      t("jp_type4", "Type 4 Heavy", "Japan", "IX", "Heavy", "Type 5 Heavy Line", "Sell", "Very slow superheavy."),
-      t("jp_type5", "Type 5 Heavy", "Japan", "X", "Heavy", "Type 5 Heavy Line", "Sell", "Big armor/HP target."),
-
-      // --- CHINA ---
-      t("cn_wz132", "WZ-132", "China", "VIII", "Light", "WZ-132-1 Line", "Sell", "Agile fighter-scout."),
-      t("cn_wz132a", "WZ-132A", "China", "IX", "Light", "WZ-132-1 Line", "Sell", "Good gun alpha for a light."),
-      t("cn_wz1321", "WZ-132-1", "China", "X", "Light", "WZ-132-1 Line", "Sell", "Hybrid light-medium."),
-
-      t("cn_t342", "T-34-2", "China", "VIII", "Medium", "121 Line", "Sell", "Stepping stone to WZ-120."),
-      t("cn_wz120", "WZ-120", "China", "IX", "Medium", "121 Line", "Sell", "Hard-hitting 440 alpha."),
-      t("cn_121", "121", "China", "X", "Medium", "121 Line", "Sell", "Heavy-hitting Russian-style medium."),
-
-      t("cn_110", "110", "China", "VIII", "Heavy", "113 Line", "Sell", "Solid pike-nose heavy."),
-      t("cn_wz11114", "WZ-111 model 1-4", "China", "IX", "Heavy", "113 Line", "Sell", "Fast, punchy Tier IX heavy."),
-      t("cn_113", "113", "China", "X", "Heavy", "113 Line", "Sell", "Speedy brawling heavy.")
-    ];
-
-    const CW_TANKS = [
-      t("cw_m48a5pi", "M48A5PI Patton", "USA", "Era 1", "Medium", "Western Alliance", "Keep", "Era 1 staple with strong gun handling and turret.", { mode: "CW", alliance: "Western Alliance", era: "Era 1", defaultStats: ["DPM", "ViewRange", "Speed"], skillPreset: "CW", featured: true }),
-      t("cw_m60a3", "M60A3 Patton", "USA", "Era 2", "Medium", "Western Alliance", "Keep", "Smooth ridge fighter with reliable accuracy.", { mode: "CW", alliance: "Western Alliance", era: "Era 2", defaultStats: ["DPM", "Speed", "ViewRange"], skillPreset: "CW" }),
-      t("cw_m1a2", "M1A2 Abrams", "USA", "Era 3", "Heavy", "Western Alliance", "Keep", "Top-tier Era 3 powerhouse with elite mobility and armor.", { mode: "CW", alliance: "Western Alliance", era: "Era 3", defaultStats: ["DPM", "Armor", "Speed"], skillPreset: "CW", featured: true }),
-      t("cw_leop2a5", "Leopard 2A5", "Germany", "Era 3", "Heavy", "Western Alliance", "Keep", "Fast, laser-accurate Era 3 brawler with strong wedge turret.", { mode: "CW", alliance: "Western Alliance", era: "Era 3", defaultStats: ["DPM", "Speed", "Armor"], skillPreset: "CW", featured: true }),
-
-      t("cw_t44a", "T-44A", "USSR", "Era 1", "Medium", "Eastern Alliance", "Sell", "Quick Era 1 starter medium.", { mode: "CW", alliance: "Eastern Alliance", era: "Era 1", defaultStats: ["DPM", "Speed"], skillPreset: "CW" }),
-      t("cw_t72av", "T-72AV", "USSR", "Era 2", "Heavy", "Eastern Alliance", "Keep", "ERA blocks help eat ATGMs while hitting hard.", { mode: "CW", alliance: "Eastern Alliance", era: "Era 2", defaultStats: ["DPM", "Armor", "ViewRange"], skillPreset: "CW", featured: true }),
-      t("cw_t72bu", "T-72BU", "USSR", "Era 3", "Heavy", "Eastern Alliance", "Keep", "Devastating Era 3 Eastern brawler with strong hull/turret.", { mode: "CW", alliance: "Eastern Alliance", era: "Era 3", defaultStats: ["DPM", "Armor"], skillPreset: "CW", featured: true }),
-
-      t("cw_cent5", "Centurion Mk. 5/1", "UK", "Era 1", "Medium", "Independents", "Keep", "Flexible, dependable Era 1 medium.", { mode: "CW", alliance: "Independents", era: "Era 1", defaultStats: ["DPM", "ViewRange"], skillPreset: "CW" }),
-      t("cw_merkava3", "Merkava Mk. 3", "Israel", "Era 3", "Heavy", "Independents", "Keep", "Tough front-engine armor layout with high survival.", { mode: "CW", alliance: "Independents", era: "Era 3", defaultStats: ["DPM", "Armor"], skillPreset: "CW", featured: true })
-    ];
-
-    const ALL_TANKS = [...WWII_TANKS, ...CW_TANKS];
-    const TANK_MAP = Object.fromEntries(ALL_TANKS.map(x => [x.id, x]));
-
-    /* =========================================================================
-       4. STATE & LOCAL STORAGE
-       ========================================================================= */
-    const STORAGE_KEY = "wot_picker_active_grinds_v2";
-    let activeGrinds = loadGrinds(); // { [tankId]: { status, notes, updatedAt } }
-    let currentTab = "wwii";
-    let keepOnly = false;
-    let activeTankId = null;
-    let activeStats = new Set();
-    let stationaryMode = false;
-
-    function loadGrinds() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        return typeof parsed === "object" && parsed !== null ? parsed : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveGrinds() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(activeGrinds));
-      } catch (e) {
-        showToast("Could not save to localStorage");
-      }
-      updateGrindsBadge();
-    }
-
-    function updateGrindsBadge() {
-      document.getElementById("grindsBadge").textContent = Object.keys(activeGrinds).length;
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2200);
-    }
-
-    /* =========================================================================
-       5. STATISTICAL 5-STAT EQUIPMENT OPTIMIZER
-       ========================================================================= */
-    function computeOptimalEquipment(tank, selectedStatKeys) {
-      const keys = selectedStatKeys.length ? selectedStatKeys : tank.defaultStats;
-      const scored = EQUIPMENT_DB
-        .filter(eq => !(tank.autoloader && eq.noAutoloader))
-        .map(eq => {
-          let score = 0;
-          for (const k of keys) {
-            score += eq.weights[k] || 0;
-          }
-          if (eq.stationaryOnly) {
-            if (stationaryMode) {
-              const relevantStat = eq.id === "camo_net" ? "Concealment" : "ViewRange";
-              if (keys.includes(relevantStat)) score += 2;
-            } else {
-              score -= 4;
-            }
-          }
-          // Subtle tie-breaker for versatility
-          const totalWeight = Object.values(eq.weights).reduce((a, b) => a + b, 0);
-          return { eq, score, totalWeight };
-        })
-        .sort((a, b) => (b.score - a.score) || (b.totalWeight - a.totalWeight));
-
-      const picked = [];
-      const usedGroups = new Set();
-      for (const item of scored) {
-        if (picked.length === 4) break;
-        if (item.eq.group && usedGroups.has(item.eq.group)) continue;
-        picked.push(item);
-        if (item.eq.group) usedGroups.add(item.eq.group);
-      }
-      return picked;
-    }
-
-    /* =========================================================================
-       6. RENDERING HELPERS
-       ========================================================================= */
-    function tankCardHTML(tank) {
-      const inGarage = activeGrinds[tank.id];
-      const keepCls = tank.verdict === "Keep" ? "is-keep" : "";
-      const featCls = tank.featured ? "is-featured" : "";
-      return `
-        <button type="button" class="tank-card ${keepCls} ${featCls}" data-open-tank="${tank.id}">
-          <div class="tank-card-top">
-            <span class="tier-badge">${tank.mode === "CW" ? tank.era : "Tier " + tank.tier}</span>
-            <span class="verdict-badge ${tank.verdict === "Keep" ? "verdict-keep" : "verdict-sell"}">${tank.verdict}</span>
-          </div>
-          <div class="tank-name">${tank.name}</div>
-          <div class="tank-sub">
-            <span>${tank.nation}</span>
-            <span>&bull;</span>
-            <span>${tank.cls}</span>
-            ${tank.autoloader ? `<span class="tag-chip tag-autoloader">Autoloader</span>` : ""}
-            ${inGarage ? `<span class="tag-chip tag-in-garage">${inGarage.status}</span>` : ""}
-          </div>
-          <div class="tank-note">${tank.note}</div>
-        </button>
-      `;
-    }
-
-    function renderWWII() {
-      const q = document.getElementById("wwiiSearch").value.trim().toLowerCase();
-      const nationF = document.getElementById("nationFilter").value;
-      const clsF = document.getElementById("classFilter").value;
-
-      const filtered = WWII_TANKS.filter(tk => {
-        if (nationF !== "ALL" && tk.nation !== nationF) return false;
-        if (clsF !== "ALL" && tk.cls !== clsF) return false;
-        if (keepOnly && tk.verdict !== "Keep") return false;
-        if (q) {
-          const hay = `${tk.name} ${tk.nation} ${tk.tier} ${tk.cls} ${tk.line} ${tk.note}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const container = document.getElementById("wwiiContainer");
-      if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state"><h3>No matching tanks</h3><p>Try clearing your search or changing filters.</p></div>`;
-        return;
-      }
-
-      const byNation = {};
-      for (const tk of filtered) {
-        if (!byNation[tk.nation]) byNation[tk.nation] = {};
-        if (!byNation[tk.nation][tk.line]) byNation[tk.nation][tk.line] = [];
-        byNation[tk.nation][tk.line].push(tk);
-      }
-
-      container.innerHTML = Object.entries(byNation).map(([nation, lines]) => {
-        const total = Object.values(lines).reduce((acc, arr) => acc + arr.length, 0);
-        return `
-          <div class="nation-section">
-            <div class="nation-header">
-              <div class="nation-title">${nation}</div>
-              <div class="nation-meta">${Object.keys(lines).length} line(s) &bull; ${total} tank(s)</div>
-            </div>
-            ${Object.entries(lines).map(([lineName, tanks]) => `
-              <div class="line-group">
-                <div class="line-label">
-                  <span>${lineName}</span>
-                </div>
-                <div class="tank-grid">
-                  ${tanks.map(tankCardHTML).join("")}
-                </div>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderCW() {
-      const q = document.getElementById("cwSearch").value.trim().toLowerCase();
-      const allianceF = document.getElementById("cwAllianceFilter").value;
-
-      const filtered = CW_TANKS.filter(tk => {
-        if (allianceF !== "ALL" && tk.alliance !== allianceF) return false;
-        if (q) {
-          const hay = `${tk.name} ${tk.nation} ${tk.era} ${tk.alliance} ${tk.note}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const container = document.getElementById("cwContainer");
-      if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state"><h3>No matching Cold War tanks</h3></div>`;
-        return;
-      }
-
-      const byAlliance = {};
-      for (const tk of filtered) {
-        if (!byAlliance[tk.alliance]) byAlliance[tk.alliance] = [];
-        byAlliance[tk.alliance].push(tk);
-      }
-
-      container.innerHTML = Object.entries(byAlliance).map(([alliance, tanks]) => `
-        <div class="nation-section">
-          <div class="nation-header">
-            <div class="nation-title">${alliance}</div>
-            <div class="nation-meta">${tanks.length} highlight(s)</div>
-          </div>
-          <div class="tank-grid">${tanks.map(tankCardHTML).join("")}</div>
-        </div>
-      `).join("");
-    }
-
-    function renderRecs() {
-      const groups = [
-        {
-          title: "Heavies — Best in Class (Includes E 75 & E 100)",
-          ids: ["ger_e75", "ger_e100", "usa_t29", "usa_t110e5", "usa_t57", "ussr_is7", "ussr_is3", "se_kran", "fr_50b", "ger_maus"]
-        },
-        {
-          title: "Mediums — Best in Class (All Russian Mediums Included)",
-          ids: ["ussr_obj140", "ussr_t62a", "ussr_obj430u", "ussr_k91", "ussr_t54", "cz_tvp", "cz_skoda50", "ger_e50m", "ger_leo1", "jp_stb1", "usa_m48", "uk_centax", "fr_bc25t"]
-        },
-        {
-          title: "Tank Destroyers — Best in Class (T110E3 & WT auf E 100)",
-          ids: ["usa_t95", "usa_t110e3", "usa_t110e4", "ger_wte100", "ger_wtpz4", "ger_borsig", "ger_jgpze100", "uk_183", "uk_fv4005", "se_strv103b", "ussr_obj268"]
-        },
-        {
-          title: "Light Tanks — Best in Class (US, German & Russian Lines)",
-          ids: ["usa_sheridan", "usa_t49", "ger_rhmpzw", "ger_ru251", "ussr_t100lt", "ussr_t54ltwt", "fr_13105", "fr_1390"]
-        }
-      ];
-
-      document.getElementById("recsContainer").innerHTML = groups.map(g => {
-        const tanks = g.ids.map(id => TANK_MAP[id]).filter(Boolean);
-        return `
-          <div class="rec-section">
-            <div class="rec-title">${g.title}</div>
-            <div class="tank-grid">${tanks.map(tankCardHTML).join("")}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderGrinds() {
-      const statusF = document.getElementById("grindStatusFilter").value;
-      const entries = Object.entries(activeGrinds)
-        .filter(([id, info]) => TANK_MAP[id] && (statusF === "ALL" || info.status === statusF))
-        .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
-
-      const container = document.getElementById("grindsContainer");
-      if (!entries.length) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <h3>No Active Grinds Saved</h3>
-            <p>Click any tank in <strong>Tech Trees (WWII)</strong>, <strong>Cold War</strong>, or <strong>Most Fun</strong> and add it to your grinds.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = `
-        <div class="grind-grid">
-          ${entries.map(([id, info]) => {
-            const tk = TANK_MAP[id];
-            const bestEq = computeOptimalEquipment(tk, tk.defaultStats).map(x => x.eq.name).join(" • ");
-            return `
-              <div class="grind-card" data-open-tank="${tk.id}">
-                <div class="tank-card-top">
-                  <span class="tier-badge">${tk.mode === "CW" ? tk.era : "Tier " + tk.tier}</span>
-                  <span class="verdict-badge verdict-grind">${info.status}</span>
-                </div>
-                <div>
-                  <div class="tank-name">${tk.name}</div>
-                  <div class="tank-sub">${tk.nation} &bull; ${tk.cls} &bull; ${tk.line}</div>
-                </div>
-                <div class="tank-note" style="color:var(--text-muted);">${bestEq}</div>
-                ${info.notes ? `<div style="font-size:12px; color:var(--gold); background:var(--bg-input); padding:6px 8px; border-radius:6px; border:1px solid var(--border);">“${info.notes}”</div>` : ""}
-                <div class="grind-card-actions">
-                  <button type="button" class="btn btn-primary" data-open-tank="${tk.id}">View Build / Stats</button>
-                  <button type="button" class="btn btn-danger" data-remove-grind="${tk.id}">Remove</button>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
-    }
-
-    /* =========================================================================
-       7. TANK DETAIL DRAWER
-       ========================================================================= */
-    function openDrawer(tankId) {
-      const tk = TANK_MAP[tankId];
-      if (!tk) return;
-      activeTankId = tankId;
-      activeStats = new Set(tk.defaultStats);
-
-      document.getElementById("dTier").textContent = tk.mode === "CW" ? tk.era : `Tier ${tk.tier}`;
-      const verdictEl = document.getElementById("dVerdict");
-      verdictEl.textContent = tk.verdict.toUpperCase();
-      verdictEl.className = `verdict-badge ${tk.verdict === "Keep" ? "verdict-keep" : "verdict-sell"}`;
-
-      document.getElementById("dAutoloader").classList.toggle("hidden", !tk.autoloader);
-      document.getElementById("dName").textContent = tk.name;
-      document.getElementById("dSubtitle").textContent = `${tk.nation} • ${tk.cls} • ${tk.line}`;
-      document.getElementById("dNote").textContent = tk.note;
-      document.getElementById("autoloaderRuleHint").textContent = tk.autoloader
-        ? "Autoloader rule: Gun Rammer excluded automatically."
-        : "Exclusivity rules active (no Optics+Binos or Imp.Camo+Net).";
-
-      renderDrawerOptimizer();
-
-      // 9 Commander Skills
-      const skills = SKILL_PRESETS[tk.skillPreset] || SKILL_PRESETS.Heavy;
-      document.getElementById("dSkillsList").innerHTML = skills.map((s, idx) => `
-        <div class="skill-card">
-          <div class="skill-num">S${idx + 1}</div>
-          <div class="skill-name">${s}</div>
-        </div>
-      `).join("");
-
-      // Active Grind status
-      const existing = activeGrinds[tankId];
-      document.getElementById("dGrindStatus").value = existing ? existing.status : (tk.verdict === "Keep" ? "Keeping" : "Grinding");
-      document.getElementById("dGrindNotes").value = existing ? (existing.notes || "") : "";
-      document.getElementById("removeGrindBtn").classList.toggle("hidden", !existing);
-
-      document.getElementById("drawerBackdrop").classList.add("open");
-      document.getElementById("tankDrawer").classList.add("open");
-      document.getElementById("tankDrawer").setAttribute("aria-hidden", "false");
-    }
-
-    function closeDrawer() {
-      document.getElementById("drawerBackdrop").classList.remove("open");
-      document.getElementById("tankDrawer").classList.remove("open");
-      document.getElementById("tankDrawer").setAttribute("aria-hidden", "true");
-    }
-
-    function renderDrawerOptimizer() {
-      const tk = TANK_MAP[activeTankId];
-      if (!tk) return;
-
-      document.getElementById("statPillsContainer").innerHTML = STAT_KEYS.map(st => `
-        <button type="button" class="stat-pill ${activeStats.has(st.key) ? "active" : ""}" data-stat="${st.key}">
-          ${st.label}
-        </button>
-      `).join("") + `
-        <button type="button" class="stat-pill stationary-pill ${stationaryMode ? "active" : ""}"
-          data-stationary aria-pressed="${stationaryMode}" title="Camouflage Net and Binoculars activate after 3 seconds stopped">
-          Stationary <small>Active after 3s stopped</small>
-        </button>
-      `;
-
-      const picked = computeOptimalEquipment(tk, Array.from(activeStats));
-      document.getElementById("dEquipList").innerHTML = picked.map((item, idx) => `
-        <div class="slot-card">
-          <div class="slot-num">E${idx + 1}</div>
-          <div>
-            <div class="slot-name">${item.eq.name}${getEquipmentContextBadge(item.eq)}</div>
-            <div class="slot-effect">${item.eq.effect}</div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function getEquipmentContextBadge(equipment) {
-      if (equipment.stationaryOnly) {
-        return stationaryMode ? `<span class="equipment-context-badge">Stationary</span>` : "";
-      }
-      if (["imp_camo", "exhaust", "optics"].includes(equipment.id)) {
-        return `<span class="equipment-context-badge">Always-on</span>`;
-      }
-      return "";
-    }
-
-    /* =========================================================================
-       8. EVENT LISTENERS
-       ========================================================================= */
-    document.getElementById("navTabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".nav-tab");
-      if (!btn) return;
-      currentTab = btn.dataset.tab;
-      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b === btn));
-      ["wwii", "cw", "recs", "grinds"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== currentTab);
-      });
-      if (currentTab === "grinds") renderGrinds();
-      if (currentTab === "recs") renderRecs();
-    });
-
-    document.getElementById("wwiiSearch").addEventListener("input", renderWWII);
-    document.getElementById("nationFilter").addEventListener("change", renderWWII);
-    document.getElementById("classFilter").addEventListener("change", renderWWII);
-    document.getElementById("keepOnlyBtn").addEventListener("click", (e) => {
-      keepOnly = !keepOnly;
-      e.currentTarget.classList.toggle("active", keepOnly);
-      renderWWII();
-    });
-
-    document.getElementById("cwSearch").addEventListener("input", renderCW);
-    document.getElementById("cwAllianceFilter").addEventListener("change", renderCW);
-    document.getElementById("grindStatusFilter").addEventListener("change", renderGrinds);
-
-    // Delegated click for opening tanks & quick-removing grinds
-    document.body.addEventListener("click", (e) => {
-      const removeBtn = e.target.closest("[data-remove-grind]");
-      if (removeBtn) {
-        e.stopPropagation();
-        const id = removeBtn.dataset.removeGrind;
-        delete activeGrinds[id];
-        saveGrinds();
-        renderGrinds();
-        renderWWII();
-        showToast("Removed from Active Grinds");
-        return;
-      }
-      const card = e.target.closest("[data-open-tank]");
-      if (card) {
-        openDrawer(card.dataset.openTank);
-      }
-    });
-
-    document.getElementById("drawerClose").addEventListener("click", closeDrawer);
-    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
-
-    document.getElementById("statPillsContainer").addEventListener("click", (e) => {
-      if (e.target.closest("[data-stationary]")) {
-        stationaryMode = !stationaryMode;
-        renderDrawerOptimizer();
-        return;
-      }
-      const pill = e.target.closest("[data-stat]");
-      if (!pill) return;
-      const key = pill.dataset.stat;
-      if (activeStats.has(key)) {
-        if (activeStats.size > 1) activeStats.delete(key);
-      } else {
-        activeStats.add(key);
-      }
-      renderDrawerOptimizer();
-    });
-
-    document.getElementById("resetStatsBtn").addEventListener("click", () => {
-      const tk = TANK_MAP[activeTankId];
-      if (!tk) return;
-      activeStats = new Set(tk.defaultStats);
-      renderDrawerOptimizer();
-    });
-
-    document.getElementById("saveGrindBtn").addEventListener("click", () => {
-      if (!activeTankId) return;
-      activeGrinds[activeTankId] = {
-        status: document.getElementById("dGrindStatus").value,
-        notes: document.getElementById("dGrindNotes").value.trim(),
-        updatedAt: Date.now()
-      };
-      saveGrinds();
-      document.getElementById("removeGrindBtn").classList.remove("hidden");
-      renderWWII();
-      if (currentTab === "cw") renderCW();
-      if (currentTab === "grinds") renderGrinds();
-      if (currentTab === "recs") renderRecs();
-      showToast("Saved to My Active Grinds");
-    });
-
-    document.getElementById("removeGrindBtn").addEventListener("click", () => {
-      if (!activeTankId) return;
-      delete activeGrinds[activeTankId];
-      saveGrinds();
-      document.getElementById("removeGrindBtn").classList.add("hidden");
-      renderWWII();
-      if (currentTab === "cw") renderCW();
-      if (currentTab === "grinds") renderGrinds();
-      if (currentTab === "recs") renderRecs();
-      showToast("Removed from Active Grinds");
-    });
-
-    // Export / Import JSON
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(activeGrinds, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "wot-picker-active-grinds.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast("JSON backup downloaded");
-    });
-
-    document.getElementById("importJsonBtn").addEventListener("click", () => {
-      document.getElementById("importFileInput").click();
-    });
-
-    document.getElementById("importFileInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid");
-          activeGrinds = parsed;
-          saveGrinds();
-          renderGrinds();
-          renderWWII();
-          showToast("Imported Active Grinds backup");
-        } catch {
-          showToast("Invalid JSON file");
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = "";
-    });
-
-    // Init
-    updateGrindsBadge();
-    renderWWII();
-    renderCW();
-    renderRecs();
-  </script>
-</body>
-</html>
+    const STATS = ["DPM", "Speed", "Armor", "Concealment", "ViewRange"];
+    const STAT_LABELS = { DPM: "DPM", Speed: "Speed", Armor: "Armor", Concealment: "Concealment", ViewRange: "View Range" };
+
+    const EQUIPMENT = [
+      { id: "rammer", name: "Gun Rammer", desc: "Loading time -7.5% (not on autoloaders)", group: "reload", stationaryOnly: false, autoloaderBlocked: true, weights: { DPM: 3 } },
+      { id: "vstab", name: "Gun Stabilizer", desc: "Movement & turret rotation accuracy +20%", group: "gun", stationaryOnly: false, weights: { DPM: 2.5, Speed: 0.4 } },
+      { id: "gld", name: "Gun Laying Drive", desc: "Shell aiming speed +10%", group: "gun", stationaryOnly: false, weights: { DPM: 1.2 } },
+      { id: "vents", name: "Improved Ventilation", desc: "Crew performance +5%", group: "vents", stationaryOnly: false, weights: { DPM: 1.5, Speed: 0.6, Armor: 0.6, Concealment: 0.6, ViewRange: 1 } },
+      { id: "turbo", name: "Turbocharger", desc: "Max speed +5%, horsepower +5%", group: "mobility", stationaryOnly: false, weights: { Speed: 3 } },
+      { id: "grousers", name: "Additional Grousers", desc: "Hull rotation +7.5
